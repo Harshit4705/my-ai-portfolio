@@ -1,110 +1,98 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
-import { Menu } from "lucide-react";
-import { useState, useEffect } from "react";
-import { resumeData } from '@/data/resume';
-import { ModeToggle } from "@/components/mode-toggle";
-
-const navItems = [
-    { name: "Projects", href: "#projects" },
-    { name: "Experience", href: "#experience" },
-    { name: "Connect", href: "#contact" },
-];
+import { useState } from 'react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { ModeToggle } from './mode-toggle';
+import { sections } from './sections';
+import { useActiveSection } from './useActiveSection';
 
 export function Navbar() {
-    const pathname = usePathname();
-    const [isOpen, setIsOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
+    const { scrollY } = useScroll();
+    const [hidden, setHidden] = useState(false);
+    const [solid, setSolid] = useState(false);
+    const [open, setOpen] = useState(false);
+    const active = useActiveSection();
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 50);
-        };
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+    useMotionValueEvent(scrollY, 'change', (v) => {
+        const prev = scrollY.getPrevious() ?? 0;
+        setHidden(v > prev && v > 400 && !open);
+        setSolid(v > 40);
+    });
 
     return (
-        <header className={cn(
-            "sticky top-0 z-50 w-full border-b transition-all duration-300",
-            scrolled
-                ? "bg-background/80 backdrop-blur-md border-border/40 shadow-sm"
-                : "bg-transparent border-transparent"
-        )}>
-            <div className="container flex h-16 max-w-7xl items-center justify-between px-4 md:px-8 mx-auto">
-                {/* Left Side: Logo & Main Nav */}
-                <div className="flex items-center gap-8 lg:gap-12">
-                    <Link href="/" className="flex items-center space-x-2 font-bold text-2xl tracking-tight hover:opacity-80 transition-opacity whitespace-nowrap">
-                        <span className="bg-gradient-to-r from-primary to-primary/50 bg-clip-text text-transparent">
-                            {resumeData.name}
-                        </span>
-                    </Link>
-                    <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
-                        {navItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={cn(
-                                    "transition-colors hover:text-primary text-muted-foreground relative group py-2"
-                                )}
-                            >
-                                {item.name}
-                                <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-primary transition-all duration-300 group-hover:w-full" />
-                            </Link>
-                        ))}
-                    </nav>
-                </div>
+        <motion.header
+            className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6"
+            animate={{ y: hidden ? '-120%' : '0%' }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
+            <div
+                className={`mx-auto flex h-14 max-w-[1400px] items-center justify-between rounded-full px-3 pl-5 transition-[background-color,box-shadow,backdrop-filter] duration-500 ${
+                    solid ? 'bg-paper/75 shadow-[0_1px_0_var(--line),0_12px_40px_-20px_rgba(22,26,51,.35)] backdrop-blur-xl' : ''
+                }`}
+            >
+                <a href="#top" className="font-display text-lg font-semibold tracking-tight" aria-label="Back to top">
+                    hc<span className="text-cobalt">.</span>
+                </a>
 
-                {/* Right Side: Social, Contact, Toggle, Mobile Menu */}
-                <div className="flex items-center gap-4 md:gap-6">
-                    <div className="hidden lg:flex items-center gap-6 mr-2">
-                        <Link href={resumeData.links.linkedin} target="_blank" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                            LinkedIn
-                        </Link>
-                        <Link href={resumeData.links.github} target="_blank" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                            GitHub
-                        </Link>
-                    </div>
+                <nav className="hidden items-center rounded-full p-1 md:flex" aria-label="Sections">
+                    {sections.map((s) => (
+                        <a key={s.id} href={`#${s.id}`} className="relative px-4 py-2 text-sm">
+                            {active === s.id && (
+                                <motion.span
+                                    layoutId="nav-pill"
+                                    className="absolute inset-0 rounded-full bg-ink/[0.07]"
+                                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                                />
+                            )}
+                            <span className={`relative transition-colors ${active === s.id ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}>{s.label}</span>
+                        </a>
+                    ))}
+                </nav>
 
-                    <Link href="#contact" className="hidden md:inline-flex">
-                        <button className="inline-flex h-10 items-center justify-center rounded-full bg-foreground text-background px-6 text-sm font-medium shadow-md transition-all hover:bg-foreground/90 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                            Contact Me
-                        </button>
-                    </Link>
-
-                    <ModeToggle />
-
-                    {/* Mobile Menu Button */}
-                    <button
-                        className="inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground h-9 py-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
-                        onClick={() => setIsOpen(!isOpen)}
+                <div className="flex items-center gap-2">
+                    <a
+                        href="#contact"
+                        className="hidden h-10 items-center rounded-full bg-cobalt px-5 text-sm font-medium text-white transition-transform hover:scale-[1.04] sm:inline-flex"
                     >
-                        <Menu className="h-6 w-6" />
-                        <span className="sr-only">Toggle Menu</span>
+                        Get in touch
+                    </a>
+                    <ModeToggle />
+                    <button
+                        className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full border border-line md:hidden"
+                        onClick={() => setOpen((o) => !o)}
+                        aria-expanded={open}
+                        aria-label="Menu"
+                    >
+                        <motion.span className="h-px w-4 bg-ink" animate={open ? { rotate: 45, y: 3.5 } : { rotate: 0, y: 0 }} />
+                        <motion.span className="h-px w-4 bg-ink" animate={open ? { rotate: -45, y: -3.5 } : { rotate: 0, y: 0 }} />
                     </button>
                 </div>
             </div>
-            {/* Mobile Menu */}
-            {
-                isOpen && (
-                    <div className="container md:hidden pb-4 bg-background/95 backdrop-blur-md border-b border-border/40 absolute top-full left-0 w-full animate-in slide-in-from-top-2">
-                        <nav className="flex flex-col space-y-4 mt-4 px-4">
-                            {navItems.map((item) => (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className="text-foreground/80 font-medium transition-colors hover:text-primary py-2 block border-b border-border/10"
-                                    onClick={() => setIsOpen(false)}
-                                >
-                                    {item.name}
-                                </Link>
-                            ))}
-                        </nav>
-                    </div>
-                )
-            }
-        </header >
+
+            <AnimatePresence>
+                {open && (
+                    <motion.nav
+                        className="mx-auto mt-2 max-w-[1400px] overflow-hidden rounded-3xl bg-paper/90 p-6 backdrop-blur-xl md:hidden"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        aria-label="Sections"
+                    >
+                        {sections.map((s, i) => (
+                            <motion.a
+                                key={s.id}
+                                href={`#${s.id}`}
+                                onClick={() => setOpen(false)}
+                                className="block py-2 font-display text-3xl font-semibold tracking-tight"
+                                initial={{ x: -16, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{ delay: 0.05 * i + 0.1 }}
+                            >
+                                {s.label}
+                            </motion.a>
+                        ))}
+                    </motion.nav>
+                )}
+            </AnimatePresence>
+        </motion.header>
     );
 }

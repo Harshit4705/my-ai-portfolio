@@ -1,158 +1,74 @@
 "use client";
-import React from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
 import { resumeData } from '@/data/resume';
-import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
-import { TypewriterEffect } from '@/components/ui/TypewriterEffect';
-import { Zap, Code, Terminal, Cpu, BrainCircuit, Bot, Search, Network } from 'lucide-react';
+import { AttentionHeadline } from './AttentionHeadline';
+import { useIntroDone } from './Intro';
+import { Magnetic } from './ui/Magnetic';
 
 export function Hero() {
+    const go = useIntroDone();
+    const ref = useRef<HTMLElement>(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+    const y = useTransform(scrollYProgress, [0, 1], [0, -120]);
+    const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
+    const fadeIn = (delay: number) => ({
+        initial: { opacity: 0, y: 14 },
+        animate: go ? { opacity: 1, y: 0 } : undefined,
+        transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
+    });
+
     return (
-        <section className="py-20 md:py-32 lg:py-40 flex flex-col justify-center min-h-[90vh] relative overflow-hidden">
-            {/* Background glow effect */}
-            <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none opacity-50 mix-blend-screen" />
-
-            <div className="container px-4 md:px-8 relative z-10 max-w-7xl mx-auto">
-                <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-
-                    {/* Left Column: Text */}
-                    <div className="flex flex-col items-start gap-6 text-left">
-                        <motion.div
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.5 }}
-                        >
-                            <Badge variant="secondary" className="mb-4 px-3 py-1 text-sm font-medium border-primary/20 bg-primary/10 text-primary rounded-full">
-                                {resumeData.title}
-                            </Badge>
-                        </motion.div>
-
-                        <motion.h1
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.1 }}
-                            className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl leading-[1.1]"
-                        >
-                            {resumeData.name}
-                        </motion.h1>
-
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.2 }}
-                        >
-                            <TypewriterEffect text="A passionate AI/ML Engineer building intelligent systems with next-gen LLMs & Agents." />
-                        </motion.p>
-
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.3 }}
-                            className="text-base text-muted-foreground/80 max-w-[500px]"
-                        >
-                            {resumeData.summary.substring(0, 150)}...
-                        </motion.p>
-
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.4 }}
-                            className="flex flex-col sm:flex-row gap-4 mt-4"
-                        >
-                            <Link href="#contact">
-                                <Button size="lg" className="rounded-full h-12 px-8 text-base shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-shadow">
-                                    Contact Me
-                                </Button>
-                            </Link>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground px-4">
-                                <span className="relative flex h-3 w-3">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                                </span>
-                                <span>Available for new projects</span>
-                            </div>
-                        </motion.div>
-                    </div>
-
-                    {/* Right Column: Image/Visuals */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.7, delay: 0.2 }}
-                        className="relative block mt-12 lg:mt-0"
-                    >
-                        <div className="relative w-full aspect-square max-w-[500px] ml-auto">
-                            {/* Background blob/glow */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-purple-600/30 rounded-full blur-[80px]" />
-
-                            <div className="relative z-10 w-full h-full rounded-[2rem] overflow-hidden border-2 border-white/10 shadow-2xl group">
-                                {/* User Image */}
-                                <img
-                                    src="/me.jpg"
-                                    alt="Harshit Chawla"
-                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                />
-
-                                {/* Overlay Gradient for text readability if needed, though mostly relying on stickers */}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
-                            </div>
-
-                            {/* Floating Cards (Stickers) - Positioned around the image */}
-
-                            {/* Top Right Sticker */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.5 }}
-                                className="absolute -right-6 top-10 z-20 bg-background/80 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-xl flex items-center gap-3 animate-float"
-                            >
-                                <div className="bg-blue-500/20 p-2 rounded-lg text-blue-500">
-                                    <Bot className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <p className="text-xs text-muted-foreground font-medium">Focus</p>
-                                    <p className="text-sm font-bold">AI Agents</p>
-                                </div>
-                            </motion.div>
-
-                            {/* Bottom Left Sticker */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.7 }}
-                                className="absolute -left-6 bottom-20 z-20 bg-background/80 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-xl flex items-center gap-3 animate-float-delayed"
-                            >
-                                <div className="bg-purple-500/20 p-2 rounded-lg text-purple-500">
-                                    <BrainCircuit className="h-5 w-5" />
-                                </div>
-                                <div>
-                                    <p className="text-xs text-muted-foreground font-medium">Expertise</p>
-                                    <p className="text-sm font-bold">Deep Learning</p>
-                                </div>
-                            </motion.div>
-
-                            {/* Bottom Right Sticker */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.9 }}
-                                className="absolute -right-2 bottom-6 z-20 bg-background/80 backdrop-blur-md border border-white/10 p-4 rounded-xl shadow-xl animate-bounce-slow"
-                            >
-                                <div className="flex items-center gap-2 mb-1">
-                                    <div className="flex -space-x-2">
-                                        <div className="h-6 w-6 rounded-full bg-red-500 border-2 border-background flex items-center justify-center text-[8px] text-white">Py</div>
-                                        <div className="h-6 w-6 rounded-full bg-yellow-500 border-2 border-background flex items-center justify-center text-[8px] text-white">JS</div>
-                                        <div className="h-6 w-6 rounded-full bg-green-500 border-2 border-background flex items-center justify-center text-[8px] text-white">AI</div>
-                                    </div>
-                                    <span className="text-xs font-bold ml-1">Stack</span>
-                                </div>
-                            </motion.div>
+        <section ref={ref} id="top" className="relative flex min-h-[100svh] flex-col justify-end px-5 pb-12 pt-32 md:px-10 md:pb-16">
+            <motion.div style={{ y, opacity: fade }} className="mx-auto w-full max-w-[1400px]">
+                <div className="mb-10 flex flex-wrap items-end justify-between gap-8 md:mb-16">
+                    <motion.div {...fadeIn(0)} className="flex items-center gap-4">
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-1 ring-line md:h-20 md:w-20">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/me.jpg" alt="Portrait of Harshit Chawla" className="h-full w-full object-cover" />
+                        </div>
+                        <div>
+                            <p className="font-display text-xl font-semibold tracking-tight md:text-2xl">{resumeData.name}</p>
+                            <p className="text-sm text-ink-soft">
+                                {resumeData.title} at Mastek · {resumeData.location}
+                            </p>
                         </div>
                     </motion.div>
+
+                    <motion.div {...fadeIn(0.15)} className="flex items-center gap-3">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft">
+                            <span className="relative flex h-2 w-2">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                            </span>
+                            Open to AI engineering roles
+                        </span>
+                    </motion.div>
                 </div>
-            </div>
-        </section >
+
+                <AttentionHeadline text={resumeData.headline} start={go} />
+
+                <motion.div {...fadeIn(1.3)} className="mt-12 flex flex-wrap items-center gap-4">
+                    <Magnetic>
+                        <a
+                            href="#work"
+                            className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-sm font-medium text-fog transition-transform hover:scale-[1.03]"
+                        >
+                            See selected work
+                        </a>
+                    </Magnetic>
+                    <Magnetic>
+                        <a
+                            href="/resume.pdf"
+                            download="Harshit_Chawla_Resume.pdf"
+                            className="inline-flex h-12 items-center rounded-full border border-ink/25 px-6 text-sm font-medium transition-colors hover:border-ink"
+                        >
+                            Download résumé (PDF)
+                        </a>
+                    </Magnetic>
+                </motion.div>
+            </motion.div>
+        </section>
     );
 }

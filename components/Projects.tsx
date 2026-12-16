@@ -1,83 +1,180 @@
 "use client";
-import React from 'react';
-import { resumeData } from '@/data/resume';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
-import Link from 'next/link';
-import { Button } from './ui/button';
-import { Github, ExternalLink } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { resumeData, type Project } from '@/data/resume';
+import { Section } from './ui/Section';
+
+/** Stand-in cover for projects without a screenshot: BM25 + vector lists fusing into one ranking. */
+function FusionCover() {
+    const rows = [0, 1, 2, 3, 4];
+    return (
+        <svg viewBox="0 0 400 250" className="h-full w-full bg-[#0e0f22]" aria-hidden>
+            {rows.map((i) => (
+                <g key={i}>
+                    <rect x="30" y={35 + i * 38} width={90 - i * 12} height="16" rx="8" fill="#7a7aff" opacity={0.9 - i * 0.14} />
+                    <rect x={280 + i * 8} y={35 + i * 38} width={90 - i * 8} height="16" rx="8" fill="#ffb547" opacity={0.95 - i * 0.15} />
+                    <path
+                        d={`M ${120 - i * 12} ${43 + i * 38} C 200 ${43 + i * 38}, 200 ${43 + ((i + 2) % 5) * 38}, ${280 + ((i + 2) % 5) * 8} ${43 + ((i + 2) % 5) * 38}`}
+                        stroke="#e8e9f4"
+                        strokeOpacity="0.35"
+                        fill="none"
+                    />
+                </g>
+            ))}
+            <text x="30" y="238" fill="#9a9dbb" fontSize="12" fontFamily="monospace">bm25 + dense → rrf</text>
+        </svg>
+    );
+}
+
+function Cover({ p, className = '' }: { p: Project; className?: string }) {
+    return (
+        <div className={`overflow-hidden rounded-2xl bg-ink/5 ${className}`}>
+            {p.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.image} alt={`${p.title} screenshot`} className="h-full w-full object-cover" />
+            ) : (
+                <FusionCover />
+            )}
+        </div>
+    );
+}
 
 export function Projects() {
+    const [hover, setHover] = useState<number | null>(null);
+    const [open, setOpen] = useState<number | null>(null);
+    const mx = useMotionValue(0);
+    const my = useMotionValue(0);
+    const x = useSpring(mx, { stiffness: 180, damping: 22 });
+    const y = useSpring(my, { stiffness: 180, damping: 22 });
+    // Viewport centre is only known in the browser; until then it matches the cursor's start (0) so server and client render the same tilt.
+    const centre = useRef(0);
+    useEffect(() => {
+        const measure = () => { centre.current = window.innerWidth / 2; };
+        measure();
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, []);
+    const rotate = useTransform(x, (v) => (v === 0 ? 0 : Math.max(-8, Math.min(8, (v - centre.current) / 60))));
+    const projects = resumeData.projects;
+
     return (
-        <section id="projects" className="py-32 relative">
-            <div className="container px-4 md:px-8 max-w-7xl mx-auto relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5 }}
-                    className="flex flex-col items-start gap-4 mb-16"
-                >
-                    <h2 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl text-gradient">Featured Projects</h2>
-                    <p className="text-muted-foreground text-lg max-w-2xl">Things I've built, crafted with precision and passion.</p>
-                </motion.div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {resumeData.projects.map((project, index) => (
+        <Section
+            id="work"
+            title="Selected work"
+            note="Side projects and client work. Open a row for details; the link takes you to the code or a live demo."
+        >
+            <div
+                onPointerMove={(e) => {
+                    mx.set(e.clientX);
+                    my.set(e.clientY);
+                }}
+                onPointerLeave={() => setHover(null)}
+            >
+                {projects.map((p, i) => {
+                    const isOpen = open === i;
+                    return (
                         <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
+                            key={p.title}
+                            className="border-b border-line first:border-t"
+                            initial={{ opacity: 0, y: 30 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: index * 0.1 }}
-                            whileHover={{ y: -5 }}
-                            className="glass-card rounded-2xl overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-2xl hover:shadow-primary/10"
+                            viewport={{ once: true, margin: '-8%' }}
+                            transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                            onPointerEnter={() => setHover(i)}
                         >
-                            <div className="aspect-video w-full bg-muted/20 relative overflow-hidden group-hover:bg-muted/30 transition-colors">
-                                {project.image ? (
-                                    <img
-                                        src={project.image}
-                                        alt={project.title}
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    />
-                                ) : (
-                                    <>
-                                        {/* Abstract Pattern for Placeholder */}
-                                        <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 to-transparent opacity-50" />
-                                        <div className="absolute inset-0 flex items-center justify-center text-primary/20 font-black text-6xl select-none group-hover:scale-110 transition-transform duration-500">
-                                            {project.title.substring(0, 2).toUpperCase()}
+                            <button
+                                onClick={() => setOpen(isOpen ? null : i)}
+                                aria-expanded={isOpen}
+                                className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-4 py-7 text-left md:py-9"
+                                data-cursor={isOpen ? 'close' : 'open'}
+                            >
+                                <span>
+                                    <span className="block font-display text-3xl font-semibold tracking-[-0.025em] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-5xl">
+                                        {p.title}
+                                    </span>
+                                    <span className="mt-2 block max-w-xl text-ink-soft transition-transform delay-[40ms] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3">
+                                        {p.blurb}
+                                    </span>
+                                </span>
+                                <span className="flex items-center gap-4 text-sm text-ink-soft">
+                                    <span className="hidden sm:inline">{p.date}</span>
+                                    <motion.span
+                                        className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-lg text-ink"
+                                        animate={{ rotate: isOpen ? 45 : 0, backgroundColor: isOpen ? 'var(--cobalt)' : 'rgba(0,0,0,0)', color: isOpen ? '#fff' : 'var(--ink)' }}
+                                    >
+                                        +
+                                    </motion.span>
+                                </span>
+                            </button>
+
+                            <AnimatePresence initial={false}>
+                                {isOpen && (
+                                    <motion.div
+                                        initial={{ height: 0, opacity: 0 }}
+                                        animate={{ height: 'auto', opacity: 1 }}
+                                        exit={{ height: 0, opacity: 0 }}
+                                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                        className="overflow-hidden"
+                                    >
+                                        <div className="grid gap-6 pb-10 md:grid-cols-[1fr_1.1fr]">
+                                            <Cover p={p} className="aspect-[16/10] md:hidden" />
+                                            <div>
+                                                <ul className="space-y-2 leading-relaxed text-ink-soft">
+                                                    {p.points.map((pt) => (
+                                                        <li key={pt} className="grid grid-cols-[14px_1fr] gap-3">
+                                                            <span className="mt-[0.7em] h-px w-full bg-ink-soft/60" />
+                                                            {pt}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                                <ul className="mt-5 flex flex-wrap gap-2">
+                                                    {p.tech.map((t) => (
+                                                        <li key={t} className="rounded-full bg-ink/[0.06] px-3 py-1 text-xs">
+                                                            {t}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                                <a
+                                                    href={p.link}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-fog transition-transform hover:scale-[1.03]"
+                                                >
+                                                    Open {p.linkLabel === 'GitHub' ? 'on GitHub' : 'live demo'}
+                                                    <span aria-hidden>↗</span>
+                                                </a>
+                                            </div>
+                                            <Cover p={p} className="hidden aspect-[16/10] md:block" />
                                         </div>
-                                    </>
+                                    </motion.div>
                                 )}
-                            </div>
+                            </AnimatePresence>
+                        </motion.div>
+                    );
+                })}
+            </div>
 
-                            <div className="p-8 flex flex-col flex-1">
-                                <div className="mb-4">
-                                    <h3 className="text-2xl font-bold mb-2 group-hover:text-primary transition-colors">{project.title}</h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {project.tech.map((t) => (
-                                            <Badge key={t} variant="secondary" className="bg-secondary/50 backdrop-blur-sm border-white/5 font-normal text-xs">{t}</Badge>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <p className="text-muted-foreground mb-6 line-clamp-3 text-sm flex-1 leading-relaxed">{project.description}</p>
-
-                                <div className="flex items-center gap-3 mt-auto">
-                                    {project.link && (
-                                        <Link href={project.link} target="_blank" className="w-full">
-                                            <Button variant="outline" className="w-full gap-2 rounded-full border-white/10 hover:bg-white/5 h-10">
-                                                {project.link.includes('github') ? <Github className="h-4 w-4" /> : <ExternalLink className="h-4 w-4" />}
-                                                View Code
-                                            </Button>
-                                        </Link>
-                                    )}
-                                </div>
-                            </div>
+            {/* Floating preview that trails the pointer on desktop */}
+            <motion.div
+                className="pointer-events-none fixed left-0 top-0 z-40 hidden h-[210px] w-[330px] md:block"
+                style={{ x, y, rotate, translateX: '24px', translateY: '-50%' }}
+                animate={{ opacity: hover !== null && hover !== open ? 1 : 0, scale: hover !== null && hover !== open ? 1 : 0.6 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                aria-hidden
+            >
+                <div className="relative h-full w-full overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgba(14,15,34,.55)]">
+                    {projects.map((p, i) => (
+                        <motion.div
+                            key={p.title}
+                            className="absolute inset-0"
+                            animate={{ clipPath: hover === i ? 'inset(0% 0 0% 0)' : 'inset(100% 0 0% 0)' }}
+                            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+                        >
+                            <Cover p={p} className="h-full w-full rounded-none" />
                         </motion.div>
                     ))}
                 </div>
-            </div>
-        </section>
+            </motion.div>
+        </Section>
     );
 }

@@ -1,105 +1,104 @@
 "use client";
-import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
 import { resumeData } from '@/data/resume';
-import { motion } from 'framer-motion';
-import { Button } from './ui/button';
-import Link from 'next/link';
-import { Mail, Linkedin, Github, ExternalLink, FileText, MapPin, Phone } from 'lucide-react';
+import { Magnetic } from './ui/Magnetic';
+
+const links = [
+    { label: 'LinkedIn', href: resumeData.links.linkedin },
+    { label: 'GitHub', href: resumeData.links.github },
+    { label: 'Hugging Face', href: resumeData.links.huggingface },
+    { label: 'Résumé (PDF)', href: '/resume.pdf', download: true },
+];
 
 export function Contact() {
+    const [copied, setCopied] = useState(false);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(resumeData.email);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        } catch {
+            window.location.href = `mailto:${resumeData.email}`;
+        }
+    };
+
+    const line = 'Have a model that needs to ship?';
+
     return (
-        <section id="contact" className="py-24 md:py-32 relative overflow-hidden bg-background">
-            <div className="container px-4 md:px-8 max-w-7xl mx-auto relative z-10">
-                <div className="mb-12">
-                    <h2 className="text-4xl font-bold tracking-tight mb-4 text-gradient">Let's Connect</h2>
-                    <p className="text-muted-foreground text-lg">Have an opportunity or want to collaborate? I'd love to hear from you.</p>
-                </div>
+        <section id="contact" className="scroll-mt-24 overflow-hidden px-5 pb-10 pt-24 md:px-10 md:pt-40">
+            <div className="mx-auto max-w-[1400px]">
+                <motion.h2
+                    className="font-display text-[clamp(2.8rem,9vw,9rem)] leading-[0.95] font-semibold tracking-[-0.045em]"
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: '-10%' }}
+                >
+                    {line.split(' ').map((w, i) => (
+                        <span key={i} className="inline-block overflow-hidden pb-[0.06em] align-top">
+                            <motion.span
+                                className="inline-block"
+                                variants={{ hidden: { y: '110%' }, show: { y: '0%' } }}
+                                transition={{ duration: 0.9, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                                {w}&nbsp;
+                            </motion.span>
+                        </span>
+                    ))}
+                </motion.h2>
 
-                <div className="grid md:grid-cols-3 gap-6 mb-12">
-                    {/* Resume Card */}
-                    <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group">
-                        <div className="flex items-start gap-4 mb-6">
-                            <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                                <FileText className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg">Resume</h3>
-                                <p className="text-sm text-muted-foreground">Download my latest resume</p>
-                            </div>
+                <div className="mt-14 flex flex-col gap-10 md:mt-20 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p className="mb-4 max-w-md text-lg text-ink-soft">
+                            I&apos;m open to AI engineering roles and freelance builds. Email is the fastest way to reach me.
+                        </p>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Magnetic strength={0.25}>
+                                <a
+                                    href={`mailto:${resumeData.email}`}
+                                    className="inline-flex h-14 items-center rounded-full bg-cobalt px-7 text-base font-medium text-white md:h-16 md:px-9 md:text-lg"
+                                    data-cursor="write"
+                                >
+                                    {resumeData.email}
+                                </a>
+                            </Magnetic>
+                            <button
+                                onClick={copy}
+                                className="relative h-14 min-w-[118px] overflow-hidden rounded-full border border-line px-5 text-sm font-medium md:h-16"
+                            >
+                                <AnimatePresence mode="wait" initial={false}>
+                                    <motion.span
+                                        key={copied ? 'done' : 'copy'}
+                                        className="block"
+                                        initial={{ y: 20, opacity: 0 }}
+                                        animate={{ y: 0, opacity: 1 }}
+                                        exit={{ y: -20, opacity: 0 }}
+                                        transition={{ duration: 0.2 }}
+                                    >
+                                        {copied ? 'Email copied' : 'Copy email'}
+                                    </motion.span>
+                                </AnimatePresence>
+                            </button>
                         </div>
-                        <a href="/resume.pdf" download="Harshit_Chawla_Resume.pdf" className="w-full">
-                            <Button variant="outline" className="w-full rounded-full h-11 border-border/50 hover:bg-primary hover:text-primary-foreground">
-                                Download Resume
-                            </Button>
-                        </a>
+                        <p className="mt-4 text-sm text-ink-soft">
+                            or call {resumeData.phone}
+                        </p>
                     </div>
 
-                    {/* LinkedIn Card */}
-                    <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group">
-                        <div className="flex items-start gap-4 mb-6">
-                            <div className="h-10 w-10 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
-                                <Linkedin className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg">LinkedIn</h3>
-                                <p className="text-sm text-muted-foreground">Professional network</p>
-                            </div>
-                        </div>
-                        <Link href={resumeData.links.linkedin} target="_blank" className="w-full">
-                            <Button variant="outline" className="w-full rounded-full h-11 border-border/50 hover:bg-blue-600 hover:text-white hover:border-blue-600">
-                                Connect on LinkedIn
-                            </Button>
-                        </Link>
-                    </div>
-
-                    {/* GitHub Card */}
-                    <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group">
-                        <div className="flex items-start gap-4 mb-6">
-                            <div className="h-10 w-10 bg-gray-500/10 rounded-full flex items-center justify-center text-foreground group-hover:scale-110 transition-transform">
-                                <Github className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg">GitHub</h3>
-                                <p className="text-sm text-muted-foreground">Code & projects</p>
-                            </div>
-                        </div>
-                        <Link href={resumeData.links.github} target="_blank" className="w-full">
-                            <Button variant="outline" className="w-full rounded-full h-11 border-border/50 hover:bg-foreground hover:text-background hover:border-foreground">
-                                View GitHub
-                            </Button>
-                        </Link>
-                    </div>
-                </div>
-
-                {/* Contact Details Row */}
-                <div className="flex flex-col items-center">
-                    <h3 className="text-2xl font-bold mb-8">Contact Details</h3>
-                    <div className="bg-card border border-border/50 rounded-full py-4 px-8 shadow-sm flex flex-col md:flex-row items-center gap-6 md:gap-12 w-full max-w-4xl justify-center">
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-400">
-                                <MapPin className="h-4 w-4" />
-                            </div>
-                            <span className="text-sm font-medium">{resumeData.location}</span>
-                        </div>
-
-                        <div className="w-px h-8 bg-border hidden md:block" />
-
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center text-green-600 dark:text-green-400">
-                                <Mail className="h-4 w-4" />
-                            </div>
-                            <a href={`mailto:${resumeData.email}`} className="text-sm font-medium hover:text-primary transition-colors">{resumeData.email}</a>
-                        </div>
-
-                        <div className="w-px h-8 bg-border hidden md:block" />
-
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center text-red-600 dark:text-red-400">
-                                <Phone className="h-4 w-4" />
-                            </div>
-                            <span className="text-sm font-medium">{resumeData.phone}</span>
-                        </div>
-                    </div>
+                    <ul className="grid grid-cols-2 gap-x-10 gap-y-3 text-lg">
+                        {links.map((l) => (
+                            <li key={l.label}>
+                                <a
+                                    href={l.href}
+                                    {...(l.download ? { download: 'Harshit_Chawla_Resume.pdf' } : { target: '_blank', rel: 'noreferrer' })}
+                                    className="group relative inline-block"
+                                >
+                                    {l.label}
+                                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-cobalt transition-transform duration-500 group-hover:origin-left group-hover:scale-x-100" />
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
         </section>

@@ -1,28 +1,36 @@
+import { IntroProvider } from '@/components/Intro';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
-import { Timeline } from '@/components/Timeline';
+import { About } from '@/components/About';
+import { Experience } from '@/components/Experience';
 import { Projects } from '@/components/Projects';
+import { Skills, SkillsTicker } from '@/components/Skills';
+import { Recognition } from '@/components/Recognition';
 import { Contact } from '@/components/Contact';
 import { Footer } from '@/components/Footer';
-import { TechStack } from '@/components/TechStack';
-import { Chatbot } from '@/components/Chatbot';
-
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
+
+// The AI assistant (components/Chatbot.tsx) is switched off for now.
+// To bring it back, import it here and render <Chatbot /> inside <main>.
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center">
+    <IntroProvider>
       <ScrollProgress />
       <Navbar />
-      <div className="w-full">
+      <main>
         <Hero />
-        <TechStack />
+        <About />
+        <Experience />
         <Projects />
-        <Timeline />
+        <div className="py-10 md:py-16">
+          <SkillsTicker />
+        </div>
+        <Skills />
+        <Recognition />
         <Contact />
-      </div>
+      </main>
       <Footer />
-      <Chatbot />
-    </main>
+    </IntroProvider>
   );
 }

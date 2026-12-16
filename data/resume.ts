@@ -1,110 +1,193 @@
+export type Experience = {
+    role: string;
+    company: string;
+    start: string;
+    end: string;
+    location: string;
+    summary: string;
+    points: string[];
+    stack: string[];
+};
+
+export type Project = {
+    title: string;
+    blurb: string;
+    points: string[];
+    tech: string[];
+    date: string;
+    link: string;
+    linkLabel: string;
+    image?: string;
+};
+
 export const resumeData = {
     name: "Harshit Chawla",
-    title: "Aspiring AI/ML Engineer",
+    firstName: "Harshit",
+    lastName: "Chawla",
+    title: "AI Engineer",
     email: "harshitchawlawork@gmail.com",
     phone: "+91-9560700282",
     location: "Delhi, India",
+    timezone: "Asia/Kolkata",
     portfolio: "https://harshitchawla.vercel.app",
     links: {
         linkedin: "https://linkedin.com/in/harshitchawla4705",
         github: "https://github.com/Harshit4705",
+        huggingface: "https://huggingface.co/Harshit4705",
     },
-    summary: "Aspiring AI/ML Engineer with hands-on experience in LangChain, PyTorch, and Hugging Face, building production-ready applications in RAG systems, agentic AI, and computer vision. Passionate about leveraging transformer architectures and LLM frameworks to create intelligent, scalable solutions that solve real-world problems and research automation.",
+    // The hero headline. Each word becomes a token in the attention map.
+    headline: "I build retrieval systems, voice agents and models that hold up in production.",
+    summary:
+        "AI Engineer at Mastek, building enterprise GenAI on Azure AI Foundry. I compare LLMs on quality, latency and cost, swap expensive LLM calls for classic ML where it does the job just as well, and ship the FastAPI services and dashboards that put models in front of planners. Before that I trained a transformer from scratch, shipped a real-time hair segmentation app for a client, and won the GenAI Hackathon at IIT Delhi.",
+    interests: ["Generative AI", "Agentic systems", "Enterprise RAG", "AI product engineering", "Research automation"],
+    stats: [
+        { value: 3, suffix: "", label: "AI roles since 2025" },
+        { value: 8.38, suffix: "", label: "BCA CGPA, GGSIPU", decimals: 2 },
+        { value: 85, suffix: "%+", label: "forecast accuracy, rental demand model" },
+        { value: 2, suffix: "", label: "hackathon wins in 2025" },
+    ],
+    experience: [
+        {
+            role: "AI Engineer Intern",
+            company: "Mastek",
+            start: "Jul 2026",
+            end: "Present",
+            location: "Delhi, India",
+            summary: "Enterprise GenAI for business automation and decision support, built on Azure AI Foundry.",
+            points: [
+                "Evaluating LLMs through Azure AI Foundry and picking models per use case on response quality, latency and cost.",
+                "Cutting the running cost of existing AI solutions by replacing suitable LLM-heavy components with traditional ML, without losing quality.",
+                "Building an AI inventory platform: demand forecasting, dynamic stock thresholds, inventory-risk intelligence and replenishment recommendations.",
+                "Shipped recommendation workflows for stock transfer, dealer rebalance and procurement, so planners can act on shortages and excess stock.",
+                "Integrating ML inference, FastAPI services and interactive dashboards end to end.",
+                "Working on real-time AI voice-call agents with low-latency, reliable multi-turn conversations.",
+                "Running QA and structured evaluation on AI systems to find edge cases, response-quality issues and failure modes.",
+            ],
+            stack: ["Azure AI Foundry", "LLMs", "FastAPI", "Forecasting", "Voice agents"],
+        },
+        {
+            role: "Freelance AI Developer",
+            company: "NexAdvent Digital Solutions",
+            start: "Feb 2026",
+            end: "Mar 2026",
+            location: "Remote",
+            summary: "Designed and shipped HairTry, a virtual hair-colour try-on for the web.",
+            points: [
+                "Built real-time hair segmentation with a custom TinyHair v2 model, working from both webcam and photo upload.",
+                "Wired model inference into the web interface for a smooth live preview.",
+                "Delivered colour intensity, shade selection, before/after comparison and one-click export, then deployed the demo on Netlify.",
+            ],
+            stack: ["Segmentation", "TinyHair v2", "React", "Netlify"],
+        },
+        {
+            role: "AI & ML Trainee",
+            company: "ShapeMySkills Pvt. Ltd.",
+            start: "Jun 2025",
+            end: "Jul 2025",
+            location: "New Delhi, India",
+            summary: "Forecasting, image classification and object detection projects.",
+            points: [
+                "Built rental-demand forecasting models that reached 85%+ prediction accuracy.",
+                "Trained CNN image classifiers on CIFAR-10 and a YOLOv8 waste-classification system.",
+                "Improved models through preprocessing, hyperparameter tuning and code reviews.",
+            ],
+            stack: ["scikit-learn", "CNNs", "YOLOv8", "TensorFlow"],
+        },
+    ] as Experience[],
+    projects: [
+        {
+            title: "Enterprise Hybrid RAG",
+            blurb: "Keyword and semantic search fused into one retrieval pipeline for enterprise knowledge.",
+            points: [
+                "BM25 and vector search combined with rank fusion.",
+                "Modular ingestion, embedding, retrieval and fusion, ready to grow into corrective and agentic retrieval.",
+                "Quality gates with pytest, Ruff and mypy; served through FastAPI.",
+            ],
+            tech: ["FastAPI", "BM25", "Vector search", "Sentence Transformers"],
+            date: "Sep 2026",
+            link: "https://github.com/Harshit4705",
+            linkLabel: "GitHub",
+        },
+        {
+            title: "AI-Researcher",
+            blurb: "A research assistant that answers from your own PDFs, with citations.",
+            points: [
+                "Project-specific PDF workspaces and conversational document analysis.",
+                "Grounded RAG answers over FAISS with citation tracking.",
+                "FastAPI backend with a Next.js frontend.",
+            ],
+            tech: ["FastAPI", "LangChain", "Next.js", "FAISS"],
+            date: "Nov 2025",
+            link: "https://github.com/Harshit4705/AI-Researcher",
+            linkLabel: "GitHub",
+            image: "/project-researcher.png",
+        },
+        {
+            title: "Code Review Agent",
+            blurb: "A multi-step agent that reviews repositories for security and quality issues.",
+            points: [
+                "LangGraph orchestrates the analysis steps.",
+                "Flags vulnerabilities, code-quality problems and best-practice gaps.",
+                "Repository-aware through the GitHub API.",
+            ],
+            tech: ["LangGraph", "Static analysis", "GitHub API"],
+            date: "Aug 2025",
+            link: "https://github.com/Harshit4705/Code-Review-Agent",
+            linkLabel: "GitHub",
+            image: "/project-code-review.png",
+        },
+        {
+            title: "Custom GPT Language Model",
+            blurb: "A transformer language model written from scratch and trained on TinyStories.",
+            points: [
+                "Attention, positional encoding and training loop implemented by hand in PyTorch.",
+                "Interactive Gradio demo on Hugging Face Spaces.",
+            ],
+            tech: ["PyTorch", "Transformers", "Hugging Face"],
+            date: "Jun 2025",
+            link: "https://huggingface.co/spaces/Harshit4705/AI-Story-Generator",
+            linkLabel: "Live demo",
+            image: "/project-story.png",
+        },
+        {
+            title: "HairTry",
+            blurb: "Try a new hair colour live on webcam, powered by real-time segmentation.",
+            points: [
+                "Custom TinyHair v2 model for precise hair-region masks.",
+                "Shade, intensity, before/after slider and export.",
+            ],
+            tech: ["Computer vision", "Segmentation", "React"],
+            date: "Mar 2026",
+            link: "https://incomparable-shortbread-e533df.netlify.app",
+            linkLabel: "Live demo",
+            image: "/project-hairtry.png",
+        },
+    ] as Project[],
+    skills: [
+        { group: "AI/ML & GenAI", items: ["PyTorch", "TensorFlow", "scikit-learn", "LangChain", "LangGraph", "Transformers", "Hugging Face", "YOLOv8", "RAG", "Agentic AI"] },
+        { group: "Cloud & LLM", items: ["Azure AI Foundry", "Gemini API", "Groq API", "Prompt engineering", "Model evaluation"] },
+        { group: "Backend & data", items: ["FastAPI", "REST APIs", "WebSocket", "FAISS", "ChromaDB", "MongoDB", "PostgreSQL"] },
+        { group: "Frontend", items: ["Next.js", "React", "Tailwind CSS", "Streamlit", "Gradio"] },
+        { group: "Languages", items: ["Python", "TypeScript", "JavaScript", "SQL", "HTML/CSS"] },
+        { group: "Tools", items: ["Git", "Postman", "VS Code", "WSL", "PuTTY", "MongoDB Compass", "pgAdmin"] },
+    ],
     education: [
         {
             school: "Institute of Information Technology and Management (GGSIPU)",
-            degree: "Bachelor of Computer Applications (BCA)",
+            degree: "Bachelor of Computer Applications",
             date: "2023 – 2026",
-            score: "CGPA: 8.2/10",
-            location: "Delhi, India"
+            score: "CGPA 8.38/10",
         },
         {
             school: "Maharaja Agrasen Model School, Pitampura",
             degree: "Senior Secondary (12th)",
             date: "2022 – 2023",
             score: "86%",
-            location: "Delhi, India"
-        }
-    ],
-    experience: [
-        {
-            role: "Freelance AI Developer",
-            company: "NexAdvent Digital Solutions",
-            date: "Feb 2026 – Mar 2026",
-            location: "Remote",
-            description: [
-                "Built HairTry – an AI-powered virtual hair colour try-on web app using real-time hair segmentation.",
-                "Implemented custom TinyHair v2 segmentation model for precise hair region detection and colour overlay.",
-                "Delivered webcam-based live preview and photo upload with adjustable colour intensity and shade selection.",
-                "Deployed demo app on Netlify with before/after slider comparison and one-click image download."
-            ]
         },
-        {
-            role: "AI & ML Trainee",
-            company: "ShapeMySkills Pvt. Ltd.",
-            date: "June 2025 – July 2025",
-            location: "New Delhi, India",
-            description: [
-                "Developed machine learning models for rental demand forecasting, achieving 85%+ prediction accuracy.",
-                "Built deep learning image classification system using CIFAR-10 dataset with CNN architectures.",
-                "Engineered AI-powered waste classification system using computer vision and YOLOv8 for automated sorting.",
-                "Collaborated in code reviews and optimized model performance through hyperparameter tuning."
-            ]
-        }
-    ],
-    skills: {
-        languages: ["Python", "JavaScript", "TypeScript", "SQL", "HTML/CSS"],
-        frameworks: ["TensorFlow", "PyTorch", "scikit-learn", "LangChain", "LangGraph", "Transformers", "YOLOv8"],
-        backend: ["FastAPI", "REST APIs", "WebSocket", "Vector Databases (FAISS, ChromaDB)"],
-        frontend: ["Next.js", "React", "Tailwind CSS", "Streamlit"],
-        tools: ["Git", "BeautifulSoup", "RAG Systems", "LLM APIs (Gemini, Groq)", "Gradio", "Docker"],
-        concepts: ["Computer Vision", "NLP", "Agentic AI", "Real-Time Detection", "Retrieval-Augmented Generation"]
-    },
-    projects: [
-        {
-            title: "AI-Researcher",
-            tech: ["FastAPI", "LangChain", "Next.js", "FAISS", "RAG"],
-            date: "Nov 2025",
-            description: "Built AI-powered research assistant with project-specific PDF workspaces and conversational interface. Implemented RAG pipeline with FAISS vector store and embeddings for grounded, contextual answers. Integrated FastAPI backend with Next.js frontend for real-time document analysis and citation tracking.",
-            link: "https://github.com/Harshit4705/AI-Researcher",
-            image: "/project-researcher.png"
-        },
-        {
-            title: "Movie Recommender App",
-            tech: ["Python", "Scikit-learn", "TF-IDF", "Cosine Similarity"],
-            date: "Mar 2026",
-            description: "Built a content-based movie recommendation system using supervised machine learning with TF-IDF Vectorization and Cosine Similarity. Provides personalized movie suggestions based on content features like genre, cast, and plot keywords.",
-            link: "https://github.com/Harshit4705/movie-recommender-app",
-            image: "/project-movie-recommender.png"
-        },
-        {
-            title: "Code Review Agent",
-            tech: ["LangGraph", "GitHub API", "Static Analysis"],
-            date: "Aug 2025",
-            description: "Engineered automated code review system using LangGraph for multi-step analysis workflows. Implemented security vulnerability detection, code quality metrics, and best practice recommendations integrated directly into GitHub PRs.",
-            link: "https://github.com/Harshit4705/Code-Review-Agent",
-            image: "/project-code-review.png"
-        },
-        {
-            title: "Custom GPT Language Model",
-            tech: ["PyTorch", "Transformers", "Hugging Face"],
-            date: "June 2025",
-            description: "Built transformer-based language model from scratch implementing attention mechanisms from research papers. Trained on TinyStories dataset and deployed interactive demo on Hugging Face Spaces using Gradio.",
-            link: "https://huggingface.co/spaces/Harshit4705/AI-Story-Generator",
-            image: "/project-story.png"
-        },
-        {
-            title: "HairTry: Virtual Hair Color App",
-            tech: ["React", "Computer Vision", "AI Segmentation", "Netlify"],
-            date: "Mar 2026",
-            description: "AI-powered virtual hair colour try-on web app using real-time hair segmentation. Features custom TinyHair v2 model for precise hair region detection, offering live webcam preview and photo upload with adjustable intensity and shade selection.",
-            link: "https://incomparable-shortbread-e533df.netlify.app",
-            image: "/project-hairtry.png"
-        }
     ],
     achievements: [
-        "Winner, Execute AI Innovation Competition - IITM Janakpuri (March 2025)",
-        "1st Place, GenAI Hackathon - IIT Delhi (Jan 2025)",
-        "Top 100 Finalist, Execute 4.0 Hackathon - DTU (March 2025)"
-    ]
+        { title: "1st place, GenAI Hackathon", org: "IIT Delhi", date: "Jan 2025" },
+        { title: "Winner, Execute AI Innovation Competition", org: "IITM Janakpuri", date: "Mar 2025" },
+        { title: "Top 100 finalist, Execute 4.0 Hackathon", org: "DTU", date: "Mar 2025" },
+    ],
 };
