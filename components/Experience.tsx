@@ -1,6 +1,7 @@
 "use client";
-import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { ParticleMorph } from './three/ParticleMorph';
 import { resumeData, type Experience as Job } from '@/data/resume';
 import { Section } from './ui/Section';
 
@@ -34,7 +35,7 @@ function Role({ job, current }: { job: Job; current: boolean }) {
             <p className="text-sm text-ink-soft">
                 {job.start} – {job.end} · {job.location}
             </p>
-            <h3 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] md:text-4xl">
+            <h3 className="mt-2 font-display text-4xl leading-[0.95] uppercase md:text-5xl">
                 {job.role}
                 <span className="text-ink-soft"> at </span>
                 <span className="text-cobalt">{job.company}</span>
@@ -83,12 +84,17 @@ export function Experience() {
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.7', 'end 0.6'] });
     const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+    const morph = useRef(0);
+    const { scrollYProgress: jobs } = useScroll({ target: ref, offset: ['start 0.4', 'end 0.7'] });
+    useMotionValueEvent(jobs, 'change', (p) => (morph.current = Math.min(2, Math.max(0, p * 2.4 - 0.2))));
 
     return (
         <Section
             id="experience"
             title="Experience"
-            note="From a CV/ML traineeship to freelance computer vision to enterprise GenAI, in about a year."
+            invert
+            note="From an ML traineeship to freelance computer vision to enterprise GenAI, in about a year. The particles follow along: a neural network, a segmented head, a forecast curve."
+            aside={<ParticleMorph progress={morph} className="mx-auto mt-6 block aspect-square w-full max-w-[300px] md:max-w-none" />}
         >
             <div ref={ref} className="relative">
                 <span className="absolute left-0 top-2 bottom-0 w-px bg-line" aria-hidden />

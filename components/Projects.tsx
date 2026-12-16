@@ -8,20 +8,20 @@ import { Section } from './ui/Section';
 function FusionCover() {
     const rows = [0, 1, 2, 3, 4];
     return (
-        <svg viewBox="0 0 400 250" className="h-full w-full bg-[#0e0f22]" aria-hidden>
+        <svg viewBox="0 0 400 250" className="h-full w-full bg-[#1b130e]" aria-hidden>
             {rows.map((i) => (
                 <g key={i}>
-                    <rect x="30" y={35 + i * 38} width={90 - i * 12} height="16" rx="8" fill="#7a7aff" opacity={0.9 - i * 0.14} />
-                    <rect x={280 + i * 8} y={35 + i * 38} width={90 - i * 8} height="16" rx="8" fill="#ffb547" opacity={0.95 - i * 0.15} />
+                    <rect x="30" y={35 + i * 38} width={90 - i * 12} height="16" rx="8" fill="#ff5f1f" opacity={0.9 - i * 0.14} />
+                    <rect x={280 + i * 8} y={35 + i * 38} width={90 - i * 8} height="16" rx="8" fill="#fff1e0" opacity={0.95 - i * 0.15} />
                     <path
                         d={`M ${120 - i * 12} ${43 + i * 38} C 200 ${43 + i * 38}, 200 ${43 + ((i + 2) % 5) * 38}, ${280 + ((i + 2) % 5) * 8} ${43 + ((i + 2) % 5) * 38}`}
-                        stroke="#e8e9f4"
+                        stroke="#fff1e0"
                         strokeOpacity="0.35"
                         fill="none"
                     />
                 </g>
             ))}
-            <text x="30" y="238" fill="#9a9dbb" fontSize="12" fontFamily="monospace">bm25 + dense → rrf</text>
+            <text x="30" y="238" fill="#d9b9a0" fontSize="12" fontFamily="monospace">bm25 + dense → rrf</text>
         </svg>
     );
 }
@@ -89,7 +89,7 @@ export function Projects() {
                                 data-cursor={isOpen ? 'close' : 'open'}
                             >
                                 <span>
-                                    <span className="block font-display text-3xl font-semibold tracking-[-0.025em] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-5xl">
+                                    <span className="block font-display text-4xl leading-[0.95] uppercase transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-6xl">
                                         {p.title}
                                     </span>
                                     <span className="mt-2 block max-w-xl text-ink-soft transition-transform delay-[40ms] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3">

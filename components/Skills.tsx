@@ -1,8 +1,9 @@
 "use client";
 import { motion, useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform, useVelocity, wrap } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { resumeData } from '@/data/resume';
 import { Section } from './ui/Section';
+import { SkillGlobe } from './three/SkillGlobe';
 
 /** A ticker whose speed and direction follow scroll velocity. */
 function VelocityRow({ items, base }: { items: string[]; base: number }) {
@@ -23,12 +24,14 @@ function VelocityRow({ items, base }: { items: string[]; base: number }) {
 
     const row = [...items, ...items];
     return (
-        <div className="overflow-hidden whitespace-nowrap py-2" aria-hidden>
+        <div className="overflow-hidden whitespace-nowrap py-1" aria-hidden>
             <motion.div className="flex w-max" style={{ x: pos }}>
                 {row.map((s, i) => (
-                    <span key={i} className="flex items-center font-display text-[clamp(2.5rem,7vw,6rem)] leading-none font-semibold tracking-[-0.03em]">
-                        <span className={i % 3 === 1 ? 'text-transparent [-webkit-text-stroke:1.2px_var(--ink)]' : ''}>{s}</span>
-                        <span className="mx-[0.4em] inline-block h-[0.22em] w-[0.22em] rounded-full bg-cobalt" />
+                    <span key={i} className="flex items-center font-display text-[clamp(3rem,8vw,7rem)] leading-[1.02] uppercase">
+                        <span className={i % 3 === 1 ? 'text-transparent [-webkit-text-stroke:1.5px_var(--ink)]' : ''}>{s}</span>
+                        <svg viewBox="0 0 24 24" className="mx-[0.3em] h-[0.4em] w-[0.4em] fill-current">
+                            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" />
+                        </svg>
                     </span>
                 ))}
             </motion.div>
@@ -40,60 +43,47 @@ export function SkillsTicker() {
     const all = resumeData.skills.flatMap((g) => g.items);
     const half = Math.ceil(all.length / 2);
     return (
-        <div className="-rotate-2 border-y border-line bg-paper/60 py-6">
+        <div className="-rotate-3 scale-105 bg-[#1b130e] py-5 text-[#ff5f1f] [--ink:#ff5f1f]">
             <VelocityRow items={all.slice(0, half)} base={-2} />
             <VelocityRow items={all.slice(half)} base={2} />
         </div>
     );
 }
 
-/** Card that lights up under the pointer. */
-function Spotlight({ children, index }: { children: React.ReactNode; index: number }) {
-    const [pos, setPos] = useState({ x: -400, y: -400 });
-    return (
-        <motion.div
-            onPointerMove={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                setPos({ x: e.clientX - r.left, y: e.clientY - r.top });
-            }}
-            onPointerLeave={() => setPos({ x: -400, y: -400 })}
-            className="relative overflow-hidden rounded-3xl border border-line bg-paper p-6 md:p-7"
-            initial={{ opacity: 0, y: 30, rotate: index % 2 ? 1.5 : -1.5 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true, margin: '-10%' }}
-            transition={{ duration: 0.7, delay: (index % 2) * 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-            <div
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{ background: `radial-gradient(260px circle at ${pos.x}px ${pos.y}px, color-mix(in oklab, var(--cobalt) 16%, transparent), transparent 70%)` }}
-            />
-            <div className="relative">{children}</div>
-        </motion.div>
-    );
-}
-
 export function Skills() {
+    const all = resumeData.skills.flatMap((g) => g.items);
+    const core = ['PyTorch', 'LangGraph', 'RAG', 'Azure AI Foundry', 'FastAPI', 'Agentic AI', 'Next.js', 'Python'];
     return (
-        <Section id="skills" title="Skills" note="Grouped the way I use them: models and agents first, then the services and interfaces around them.">
-            <div className="grid gap-4 sm:grid-cols-2">
+        <Section
+            id="skills"
+            title="Skills"
+            invert
+            note="Drag the globe to spin it. Highlighted words are the tools I reach for first; the lists hold everything, grouped the way I use them."
+            aside={
+                <motion.div
+                    className="mt-4"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, margin: '-10%' }}
+                    transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                >
+                    <SkillGlobe words={all} highlight={core} className="mx-auto aspect-square w-full max-w-[560px] cursor-grab active:cursor-grabbing" />
+                </motion.div>
+            }
+        >
+            <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 md:pt-6">
                 {resumeData.skills.map((g, i) => (
-                    <Spotlight key={g.group} index={i}>
-                        <h3 className="font-display text-xl font-semibold tracking-tight">{g.group}</h3>
-                        <ul className="mt-4 flex flex-wrap gap-x-1.5 gap-y-2">
-                            {g.items.map((s, j) => (
-                                <motion.li
-                                    key={s}
-                                    className="rounded-full border border-line px-3 py-1 text-sm transition-colors hover:border-cobalt hover:text-cobalt"
-                                    initial={{ opacity: 0, y: 8 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: 0.2 + j * 0.035 }}
-                                >
-                                    {s}
-                                </motion.li>
-                            ))}
-                        </ul>
-                    </Spotlight>
+                    <motion.div
+                        key={g.group}
+                        className="border-t border-line pt-4"
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-10%' }}
+                        transition={{ duration: 0.6, delay: (i % 2) * 0.1 }}
+                    >
+                        <h3 className="font-display text-4xl uppercase">{g.group}</h3>
+                        <p className="mt-3 text-lg leading-relaxed text-ink-soft">{g.items.join(', ')}</p>
+                    </motion.div>
                 ))}
             </div>
         </Section>

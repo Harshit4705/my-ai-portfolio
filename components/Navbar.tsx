@@ -1,7 +1,6 @@
 "use client";
 import { useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { ModeToggle } from './mode-toggle';
 import { sections } from './sections';
 import { useActiveSection } from './useActiveSection';
 
@@ -29,8 +28,8 @@ export function Navbar() {
                     solid ? 'bg-paper/75 shadow-[0_1px_0_var(--line),0_12px_40px_-20px_rgba(22,26,51,.35)] backdrop-blur-xl' : ''
                 }`}
             >
-                <a href="#top" className="font-display text-lg font-semibold tracking-tight" aria-label="Back to top">
-                    hc<span className="text-cobalt">.</span>
+                <a href="#top" className="font-display text-2xl" aria-label="Back to top">
+                    HC<span className="inline-block h-2 w-2 translate-y-[-2px] rounded-full bg-ink align-middle ml-0.5" />
                 </a>
 
                 <nav className="hidden items-center rounded-full p-1 md:flex" aria-label="Sections">
@@ -39,11 +38,11 @@ export function Navbar() {
                             {active === s.id && (
                                 <motion.span
                                     layoutId="nav-pill"
-                                    className="absolute inset-0 rounded-full bg-ink/[0.07]"
+                                    className="absolute inset-0 rounded-full bg-ink text-fog"
                                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                                 />
                             )}
-                            <span className={`relative transition-colors ${active === s.id ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}>{s.label}</span>
+                            <span className={`relative transition-colors ${active === s.id ? 'text-fog' : 'text-ink hover:opacity-70'}`}>{s.label}</span>
                         </a>
                     ))}
                 </nav>
@@ -51,11 +50,10 @@ export function Navbar() {
                 <div className="flex items-center gap-2">
                     <a
                         href="#contact"
-                        className="hidden h-10 items-center rounded-full bg-cobalt px-5 text-sm font-medium text-white transition-transform hover:scale-[1.04] sm:inline-flex"
+                        className="hidden h-10 items-center rounded-full bg-ink px-5 text-sm font-medium text-fog transition-transform hover:scale-[1.04] sm:inline-flex"
                     >
                         Get in touch
                     </a>
-                    <ModeToggle />
                     <button
                         className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full border border-line md:hidden"
                         onClick={() => setOpen((o) => !o)}
@@ -82,7 +80,7 @@ export function Navbar() {
                                 key={s.id}
                                 href={`#${s.id}`}
                                 onClick={() => setOpen(false)}
-                                className="block py-2 font-display text-3xl font-semibold tracking-tight"
+                                className="block py-2 font-display text-3xl uppercase"
                                 initial={{ x: -16, opacity: 0 }}
                                 animate={{ x: 0, opacity: 1 }}
                                 transition={{ delay: 0.05 * i + 0.1 }}

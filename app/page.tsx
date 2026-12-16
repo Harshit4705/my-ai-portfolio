@@ -1,7 +1,6 @@
 import { IntroProvider } from '@/components/Intro';
 import { Navbar } from '@/components/Navbar';
-import { Hero } from '@/components/Hero';
-import { About } from '@/components/About';
+import { Story } from '@/components/Story';
 import { Experience } from '@/components/Experience';
 import { Projects } from '@/components/Projects';
 import { Skills, SkillsTicker } from '@/components/Skills';
@@ -19,11 +18,11 @@ export default function Home() {
       <ScrollProgress />
       <Navbar />
       <main>
-        <Hero />
-        <About />
+        <div id="top" />
+        <Story />
         <Experience />
         <Projects />
-        <div className="py-10 md:py-16">
+        <div className="overflow-hidden py-16 md:py-24">
           <SkillsTicker />
         </div>
         <Skills />

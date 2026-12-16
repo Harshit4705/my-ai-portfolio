@@ -22,7 +22,7 @@ export function Footer() {
             </div>
             <motion.p
                 aria-hidden
-                className="mx-auto mt-6 max-w-[1400px] select-none whitespace-nowrap font-display text-[19vw] leading-[0.78] font-semibold tracking-[-0.06em] text-ink/[0.07]"
+                className="mx-auto mt-6 max-w-[1400px] select-none whitespace-nowrap font-display text-[13.6vw] leading-[0.8] uppercase text-ink/[0.12]"
                 initial={{ y: '40%' }}
                 whileInView={{ y: '8%' }}
                 viewport={{ once: true }}

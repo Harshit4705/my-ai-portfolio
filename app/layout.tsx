@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/anton';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" forcedTheme="light" disableTransitionOnChange>
           <SmoothScroll>{children}</SmoothScroll>
           <Cursor />
         </ThemeProvider>
