@@ -10,6 +10,9 @@ import { Logo } from '../ui/Logo';
  * placed on the 3D glass. 420 × 440 CSS px. Five candy buttons: Contact,
  * Projects, Résumé, LinkedIn, GitHub.
  */
+/** Event the 3D phone fires when its smiley button is pressed. */
+export const PHONE_HOME = 'hc-phone-home';
+
 const W = 420;
 const H = 440;
 const INK = '#1b130e';
@@ -217,6 +220,12 @@ function ContactApp({ back }: { back: () => void }) {
 export function PhoneScreen() {
     const [contact, setContact] = useState(false);
     const [booted, setBooted] = useState(false);
+    // the phone's smiley hardware button works as a home button
+    useEffect(() => {
+        const home = () => setContact(false);
+        window.addEventListener(PHONE_HOME, home);
+        return () => window.removeEventListener(PHONE_HOME, home);
+    }, []);
     useEffect(() => {
         const t = setTimeout(() => setBooted(true), 900);
         return () => clearTimeout(t);

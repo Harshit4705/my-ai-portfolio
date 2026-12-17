@@ -99,7 +99,7 @@ export function Contact() {
                     </ul>
                 </div>
                 <div className="md:col-span-5">
-                    <Phone3D className="h-[500px] md:h-[70vh] md:min-h-[560px] [&>div:first-child]:h-[calc(100%-44px)]" />
+                    <Phone3D className="h-[600px] md:h-[82vh] md:min-h-[640px]" />
                 </div>
             </div>
         </section>

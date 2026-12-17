@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import { motion } from 'framer-motion';
-import { PhoneScreen, SCREEN_PX } from './PhoneScreen';
+import { PHONE_HOME, PhoneScreen, SCREEN_PX } from './PhoneScreen';
+import { setSoundOn, sfx, soundOn, type PartSound } from './sfx';
+import { useLenis } from '../SmoothScroll';
 import { LOGO_PATH, LOGO_VIEWBOX } from '../ui/Logo';
 
 /*
@@ -199,6 +201,9 @@ function buildPhone() {
     phone.add(bz);
 
     // speaker grille: staggered recessed holes, each with a soft rim
+    const grille = new THREE.Group();
+    grille.userData.part = 'speaker';
+    phone.add(grille);
     for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 5 - (r % 2); c++) {
             const x = -PW / 2 + 0.16 + c * 0.072 + (r % 2) * 0.036;
@@ -207,7 +212,7 @@ function buildPhone() {
             rim.position.set(x, y, PD / 2 + 0.002);
             const h = new THREE.Mesh(new THREE.CircleGeometry(0.016, 24), hole);
             h.position.set(x, y - 0.0025, PD / 2 + 0.003); // offset down so the rim reads as a lit edge
-            phone.add(rim, h);
+            grille.add(rim, h);
         }
     }
 
@@ -218,19 +223,25 @@ function buildPhone() {
     go.add(dm);
     go.add(face('#2c8f5a', 0.11, 0.081));
     go.position.set(PW / 2 - 0.25, CHIN_Y, PD / 2 - 0.012);
+    go.userData.part = 'smile';
     phone.add(go);
 
     // loop ears on top, like a little bear
+    const ears: THREE.Mesh[] = [];
     for (const x of [-0.3, 0.3]) {
         const ear = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.072, 24, 48, Math.PI), orange);
         ear.scale.set(1, 1.05, 1.5);
         ear.position.set(x, PH / 2 - 0.06, 0);
+        ear.userData.part = 'ear';
+        ear.userData.index = ears.length;
+        ears.push(ear);
         phone.add(ear);
     }
 
     // small orange side button
     const side = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.16, 8, 16), orange);
     side.position.set(PW / 2 + 0.004, 0.25, 0);
+    side.userData.part = 'side';
     phone.add(side);
 
     // back: an orange badge stamped with the HC mark
@@ -260,6 +271,7 @@ function buildPhone() {
     );
     badge.position.set(0, 0.1, -PD / 2 - 0.002);
     badge.rotation.y = Math.PI;
+    badge.userData.part = 'badge';
     phone.add(badge);
 
     // multicolour braided strap on the left side, with a smiling star charm
@@ -316,12 +328,31 @@ function buildPhone() {
     const starFace = face('#3a2410', 0.07, 0.044, '#ff8fa3');
     starFace.position.y = -0.008;
     starG.add(starFace);
+    starG.userData.part = 'star';
     charm.add(starG);
     lanyard.add(charm);
     phone.add(lanyard);
 
-    return { phone, lanyard, charm };
+    return { phone, lanyard, charm, parts: { go, ears, side, starG, badge } };
 }
+
+type Part = 'smile' | 'side' | 'ear' | 'speaker' | 'star' | 'badge';
+const PART_SOUND: Record<Part, PartSound> = { smile: 'boop', side: 'click', ear: 'squeak', speaker: 'jingle', star: 'twinkle', badge: 'boing' };
+
+/** A damped spring: kick it and it wobbles back to rest. */
+class Spring {
+    x = 0;
+    v = 0;
+    constructor(private k = 220, private c = 14) {}
+    step(dt: number) {
+        this.v += (-this.k * this.x - this.c * this.v) * dt;
+        this.x += this.v * dt;
+        return this.x;
+    }
+}
+
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 1.9;
 
 export function Phone3D({ className }: { className?: string }) {
     const host = useRef<HTMLDivElement>(null);
@@ -331,6 +362,33 @@ export function Phone3D({ className }: { className?: string }) {
     const flip = useRef(false);
     const [flipped, setFlipped] = useState(false);
     const [noGL, setNoGL] = useState(false);
+    // full-screen "zoomed" view, plus a wheel/pinch zoom inside it
+    const [expanded, setExpanded] = useState(false);
+    const expandedRef = useRef(false);
+    const zoom = useRef(1);
+    const [sound, setSound] = useState(true);
+    const lenis = useLenis();
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setSound(soundOn());
+    }, []);
+
+    useEffect(() => {
+        expandedRef.current = expanded;
+        zoom.current = 1;
+        if (!expanded) return;
+        lenis?.stop();
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const key = (e: KeyboardEvent) => e.key === 'Escape' && setExpanded(false);
+        window.addEventListener('keydown', key);
+        return () => {
+            lenis?.start();
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', key);
+        };
+    }, [expanded, lenis]);
 
     useEffect(() => {
         const canvas = canvasRef.current!;
@@ -362,7 +420,9 @@ export function Phone3D({ className }: { className?: string }) {
         const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
         camera.position.set(0, 0, 4.2);
 
-        const { phone, lanyard, charm } = buildPhone();
+        const { phone, lanyard, charm, parts } = buildPhone();
+        const goZ = parts.go.position.z;
+        const sideX = parts.side.position.x;
         const pivot = new THREE.Group();
         pivot.add(phone);
         scene.add(pivot);
@@ -380,6 +440,8 @@ export function Phone3D({ className }: { className?: string }) {
          
         setScreenEl(el);
 
+        let baseZ = 4.2;
+        let camZ = 0;
         const resize = () => {
             const w = wrap.clientWidth, h = wrap.clientHeight;
             renderer.setSize(w, h, false);
@@ -387,38 +449,122 @@ export function Phone3D({ className }: { className?: string }) {
             camera.aspect = w / h;
             // keep the whole phone in frame whatever the box shape
             // room for the knobs above, the lanyard below and to the side
-            const fitH = (PH * 1.45) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-            const fitW = (PW * 1.45) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / camera.aspect;
-            camera.position.z = Math.max(fitH, fitW);
+            const fitH = (PH * 1.28) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+            const fitW = (PW * 1.4) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / camera.aspect;
+            baseZ = Math.max(fitH, fitW);
             camera.updateProjectionMatrix();
         };
         resize();
         const ro = new ResizeObserver(resize);
         ro.observe(wrap);
 
-        // interaction: drag the frame (not the screen) to turn the phone
-        let dragging = false, lx = 0, ly = 0;
+        // pressable hardware: springs that each part's press kicks
+        const press = new Spring(260, 16);   // smiley button sinks in
+        const sidePress = new Spring(300, 18);
+        const ears = parts.ears.map(() => new Spring(120, 5));
+        const hop = new Spring(140, 7);      // the whole phone hops (badge)
+        let starSpin = 0, starTarget = 0;
+        let jingle = 0;                      // speaker pulse
+        let asleep = false;
+        el.style.transition = 'filter .35s ease';
+        const raycaster = new THREE.Raycaster();
+        const ndc = new THREE.Vector2();
+        const partAt = (cx: number, cy: number): { part: Part; obj: THREE.Object3D } | null => {
+            const r = wrap.getBoundingClientRect();
+            ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+            raycaster.setFromCamera(ndc, camera);
+            for (const hit of raycaster.intersectObject(pivot, true)) {
+                for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) if (o.userData.part) return { part: o.userData.part as Part, obj: o };
+                return null; // the first thing hit is plain shell: nothing to press
+            }
+            return null;
+        };
+        const pressPart = (part: Part, obj: THREE.Object3D) => {
+            sfx[PART_SOUND[part]]();
+            if (part === 'smile') {
+                press.v -= 2.2;
+                if (asleep) {
+                    asleep = false;
+                    el.style.filter = '';
+                }
+                window.dispatchEvent(new Event(PHONE_HOME));
+            } else if (part === 'side') {
+                sidePress.v -= 1.6;
+                asleep = !asleep; // the side button puts the screen to sleep and back
+                el.style.filter = asleep ? 'brightness(0.12) saturate(0.4)' : '';
+            } else if (part === 'ear') ears[obj.userData.index as number].v += 9;
+            else if (part === 'star') {
+                starTarget += Math.PI * 2;
+                swingV += 3;
+            } else if (part === 'speaker') jingle = 1;
+            else if (part === 'badge') hop.v += 2.6;
+        };
+        // taps on the live screen get a soft pop too
+        const screenTap = (e: PointerEvent) => {
+            if ((e.target as HTMLElement).closest('a, button')) sfx.tap();
+        };
+        el.addEventListener('pointerdown', screenTap);
+
+        // interaction: drag the frame (not the screen) to turn the phone; a short tap presses a part
+        let dragging = false, lx = 0, ly = 0, sx = 0, sy = 0;
         let ry = -0.35, rx = 0.08, vy = 0;
         let hoverX = 0, hoverY = 0;
+        const pinch = new Map<number, { x: number; y: number }>();
+        let pinchDist = 0;
         const down = (e: PointerEvent) => {
             if (el.contains(e.target as Node)) return; // taps on the screen stay taps
+            pinch.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pinch.size === 2 && expandedRef.current) {
+                const [a, b] = [...pinch.values()];
+                pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+                dragging = false;
+                return;
+            }
             dragging = true;
-            lx = e.clientX;
-            ly = e.clientY;
+            lx = sx = e.clientX;
+            ly = sy = e.clientY;
             wrap.setPointerCapture(e.pointerId);
         };
         const move = (e: PointerEvent) => {
             const r = wrap.getBoundingClientRect();
             hoverX = (e.clientX - r.left) / r.width - 0.5;
             hoverY = (e.clientY - r.top) / r.height - 0.5;
-            if (!dragging) return;
+            if (pinch.has(e.pointerId)) pinch.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pinch.size === 2 && expandedRef.current) {
+                const [a, b] = [...pinch.values()];
+                const d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinchDist) zoom.current = THREE.MathUtils.clamp(zoom.current * (d / pinchDist), ZOOM_MIN, ZOOM_MAX);
+                pinchDist = d;
+                return;
+            }
+            if (!dragging) {
+                // show a "press" cursor over the parts that do something
+                if (e.pointerType === 'mouse' && !el.contains(e.target as Node)) wrap.dataset.cursor = partAt(e.clientX, e.clientY) ? 'press' : 'drag';
+                return;
+            }
             vy = (e.clientX - lx) * 0.01;
             ry += vy;
             rx = THREE.MathUtils.clamp(rx + (e.clientY - ly) * 0.006, -0.5, 0.5);
             lx = e.clientX;
             ly = e.clientY;
         };
-        const up = () => (dragging = false);
+        const up = (e: PointerEvent) => {
+            pinch.delete(e.pointerId);
+            if (pinch.size < 2) pinchDist = 0;
+            if (!dragging) return;
+            dragging = false;
+            if (e.type === 'pointerup' && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) {
+                const hit = partAt(e.clientX, e.clientY);
+                if (hit) pressPart(hit.part, hit.obj);
+            }
+        };
+        // in the zoomed view the wheel zooms instead of scrolling the page
+        const wheel = (e: WheelEvent) => {
+            if (!expandedRef.current) return;
+            e.preventDefault();
+            zoom.current = THREE.MathUtils.clamp(zoom.current * Math.exp(-e.deltaY * 0.0015), ZOOM_MIN, ZOOM_MAX);
+        };
+        wrap.addEventListener('wheel', wheel, { passive: false });
         // when the pointer is on the screen, face the visitor and hold still
         let focus = 0, focusTarget = 0;
         el.addEventListener('pointerenter', () => (focusTarget = 1));
@@ -471,8 +617,26 @@ export function Phone3D({ className }: { className?: string }) {
             // the charm dangles a beat behind the strap
             charm.rotation.z = Math.sin(t * 1.7 + 0.6) * 0.12 - swing * 0.5;
             charm.rotation.y = Math.sin(t * 0.9) * 0.35;
-            pivot.position.y = Math.sin(t * 1.1) * 0.025 * still - (1 - e) * 0.8;
+            pivot.position.y = Math.sin(t * 1.1) * 0.025 * still - (1 - e) * 0.8 + hop.step(dt) * 0.12;
             pivot.scale.setScalar(0.7 + 0.3 * e);
+
+            // pressed parts spring back
+            const p = press.step(dt);
+            parts.go.position.z = goZ + p * 0.03;
+            parts.go.scale.set(1 - p * 0.06, 1 - p * 0.06, 1 + p * 0.25);
+            parts.side.position.x = sideX + sidePress.step(dt) * 0.02;
+            parts.ears.forEach((ear, i) => (ear.rotation.z = ears[i].step(dt) * 0.035 * (i ? -1 : 1)));
+            starSpin += (starTarget - starSpin) * Math.min(1, dt * 5);
+            parts.starG.rotation.y = starSpin;
+            if (jingle > 0) {
+                jingle = Math.max(0, jingle - dt * 0.9);
+                phone.scale.setScalar(1 + Math.sin(t * 40) * 0.006 * jingle);
+            }
+
+            // zoom eases the camera in; the zoomed view also frames the phone a touch closer
+            const zz = zoom.current;
+            camZ = camZ ? camZ + (baseZ / zz - camZ) * Math.min(1, dt * 8) : baseZ;
+            camera.position.z = camZ;
 
             // hide the DOM screen whenever its face points away from the camera
             pivot.updateMatrixWorld();
@@ -498,6 +662,8 @@ export function Phone3D({ className }: { className?: string }) {
             wrap.removeEventListener('pointermove', move);
             wrap.removeEventListener('pointerup', up);
             wrap.removeEventListener('pointercancel', up);
+            wrap.removeEventListener('wheel', wheel);
+            el.removeEventListener('pointerdown', screenTap);
             scene.traverse((o) => {
                 const m = o as THREE.Mesh;
                 m.geometry?.dispose();
@@ -524,27 +690,89 @@ export function Phone3D({ className }: { className?: string }) {
             </div>
         );
 
+    const zoomBy = (k: number) => (zoom.current = THREE.MathUtils.clamp(zoom.current * k, ZOOM_MIN, ZOOM_MAX));
+    const pill = 'rounded-full border-2 border-ink px-4 py-1.5 font-medium';
+
     return (
         <div className={className}>
-            <div ref={host} className="relative h-full w-full cursor-grab touch-pan-y active:cursor-grabbing" data-cursor="drag">
-                {/* soft contact shadow under the floating phone */}
-                <div className="pointer-events-none absolute bottom-[4%] left-1/2 h-[5%] w-[42%] -translate-x-1/2 rounded-[50%] bg-[#1b130e]/30 blur-xl" aria-hidden />
-                <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
-                <div ref={cssRef} className="absolute inset-0" />
-                {screenEl && createPortal(<PhoneScreen />, screenEl)}
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-3 text-sm">
-                <span className="text-ink-soft">Tap the apps · drag the frame to turn it</span>
-                <motion.button
-                    onClick={() => {
-                        flip.current = !flip.current;
-                        setFlipped(flip.current);
-                    }}
-                    whileTap={{ scale: 0.92 }}
-                    className="rounded-full border-2 border-ink px-4 py-1.5 font-medium"
+            {/* in the zoomed view the stage lifts out to fill the screen; this box keeps its place in the page */}
+            <div
+                className={
+                    expanded
+                        ? 'fixed inset-0 z-[85] flex flex-col bg-fog/95 p-4 backdrop-blur-sm md:p-8'
+                        : 'flex h-full flex-col'
+                }
+                role={expanded ? 'dialog' : undefined}
+                aria-modal={expanded || undefined}
+                aria-label={expanded ? 'Phone, zoomed in' : undefined}
+            >
+                {expanded && (
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-ink-soft">Scroll or pinch to zoom · press the buttons · Esc to close</span>
+                        <button onClick={() => setExpanded(false)} className={`${pill} shrink-0 whitespace-nowrap`} autoFocus>
+                            ✕ Close
+                        </button>
+                    </div>
+                )}
+                <div
+                    ref={host}
+                    className={`relative min-h-0 w-full flex-1 cursor-grab active:cursor-grabbing ${expanded ? 'touch-none' : 'touch-pan-y'}`}
+                    data-cursor="drag"
                 >
-                    {flipped ? 'Show screen' : 'Flip phone'}
-                </motion.button>
+                    {/* soft contact shadow under the floating phone */}
+                    <div className="pointer-events-none absolute bottom-[4%] left-1/2 h-[5%] w-[42%] -translate-x-1/2 rounded-[50%] bg-[#1b130e]/30 blur-xl" aria-hidden />
+                    <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
+                    <div ref={cssRef} className="absolute inset-0" />
+                    {screenEl &&
+                        createPortal(
+                            <div
+                                onClickCapture={(e) => {
+                                    // following an in-page link (Projects) leaves the zoomed view so the page can scroll
+                                    if (expanded && (e.target as HTMLElement).closest('a[href^="#"]')) setExpanded(false);
+                                }}
+                            >
+                                <PhoneScreen />
+                            </div>,
+                            screenEl,
+                        )}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm md:gap-3">
+                    {!expanded && <span className="w-full text-center text-ink-soft md:w-auto">Tap the apps and buttons · drag to turn it</span>}
+                    {expanded ? (
+                        <>
+                            <button onClick={() => zoomBy(1 / 1.2)} className={pill} aria-label="Zoom out">
+                                −
+                            </button>
+                            <button onClick={() => zoomBy(1.2)} className={pill} aria-label="Zoom in">
+                                +
+                            </button>
+                        </>
+                    ) : (
+                        <button onClick={() => setExpanded(true)} className={pill}>
+                            Zoom in
+                        </button>
+                    )}
+                    <motion.button
+                        onClick={() => {
+                            flip.current = !flip.current;
+                            setFlipped(flip.current);
+                        }}
+                        whileTap={{ scale: 0.92 }}
+                        className={pill}
+                    >
+                        {flipped ? 'Show screen' : 'Flip phone'}
+                    </motion.button>
+                    <button
+                        onClick={() => {
+                            setSoundOn(!sound);
+                            setSound(!sound);
+                        }}
+                        className={pill}
+                        aria-pressed={sound}
+                    >
+                        {sound ? 'Sound on' : 'Sound off'}
+                    </button>
+                </div>
             </div>
         </div>
     );

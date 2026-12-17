@@ -26,12 +26,31 @@ function FusionCover() {
     );
 }
 
-function Cover({ p, className = '' }: { p: Project; className?: string }) {
+/** Cover for internal client work, which has no public screenshot: title card with its capabilities. */
+function InternalCover({ p }: { p: Project }) {
+    return (
+        <div className="flex h-full w-full flex-col justify-between bg-[#1b130e] p-6 text-[#fff1e0]" aria-hidden>
+            <span className="font-mono text-xs uppercase tracking-widest text-[#d9b9a0]">Built at Mastek · internal</span>
+            <span className="font-head text-4xl leading-[0.95] uppercase">{p.title}</span>
+            <span className="flex flex-wrap gap-1.5">
+                {p.tech.slice(0, 3).map((t) => (
+                    <span key={t} className="rounded-full bg-[#ff5f1f] px-2.5 py-0.5 text-xs font-medium text-[#1b130e]">
+                        {t}
+                    </span>
+                ))}
+            </span>
+        </div>
+    );
+}
+
+function Cover({ p, internal = false, className = '' }: { p: Project; internal?: boolean; className?: string }) {
     return (
         <div className={`overflow-hidden rounded-2xl bg-ink/5 ${className}`}>
             {p.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.image} alt={`${p.title} screenshot`} className="h-full w-full object-cover" />
+            ) : internal ? (
+                <InternalCover p={p} />
             ) : (
                 <FusionCover />
             )}
@@ -39,9 +58,15 @@ function Cover({ p, className = '' }: { p: Project; className?: string }) {
     );
 }
 
+const GROUPS = [
+    { label: 'At Mastek', note: 'Client work · code is private', items: resumeData.mastekProjects, internal: true },
+    { label: 'Side projects & freelance', note: null, items: resumeData.projects, internal: false },
+];
+const ALL = GROUPS.flatMap((g, gi) => g.items.map((p, i) => ({ p, id: `${gi}-${i}`, internal: g.internal })));
+
 export function Projects() {
-    const [hover, setHover] = useState<number | null>(null);
-    const [open, setOpen] = useState<number | null>(null);
+    const [hover, setHover] = useState<string | null>(null);
+    const [open, setOpen] = useState<string | null>(null);
     const mx = useMotionValue(0);
     const my = useMotionValue(0);
     const x = useSpring(mx, { stiffness: 180, damping: 22 });
@@ -55,13 +80,12 @@ export function Projects() {
         return () => window.removeEventListener('resize', measure);
     }, []);
     const rotate = useTransform(x, (v) => (v === 0 ? 0 : Math.max(-8, Math.min(8, (v - centre.current) / 60))));
-    const projects = resumeData.projects;
 
     return (
         <Section
             id="work"
             title="Selected work"
-            note="Side projects and client work. Open a row for details; the link takes you to the code or a live demo."
+            note="What I build at Mastek, then side projects and freelance work. Open a row for details."
         >
             <div
                 onPointerMove={(e) => {
@@ -70,88 +94,101 @@ export function Projects() {
                 }}
                 onPointerLeave={() => setHover(null)}
             >
-                {projects.map((p, i) => {
-                    const isOpen = open === i;
-                    return (
-                        <motion.div
-                            key={p.title}
-                            className="border-b border-line first:border-t"
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: '-8%' }}
-                            transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                            onPointerEnter={() => setHover(i)}
-                        >
-                            <button
-                                onClick={() => setOpen(isOpen ? null : i)}
-                                aria-expanded={isOpen}
-                                className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-4 py-7 text-left md:py-9"
-                                data-cursor={isOpen ? 'close' : 'open'}
-                            >
-                                <span>
-                                    <span className="block font-head text-4xl leading-[0.95] uppercase transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-6xl">
-                                        {p.title}
-                                    </span>
-                                    <span className="mt-2 block max-w-xl text-ink-soft transition-transform delay-[40ms] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3">
-                                        {p.blurb}
-                                    </span>
-                                </span>
-                                <span className="flex items-center gap-4 text-sm text-ink-soft">
-                                    <span className="hidden sm:inline">{p.date}</span>
-                                    <motion.span
-                                        className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-lg text-ink"
-                                        animate={{ rotate: isOpen ? 45 : 0, backgroundColor: isOpen ? 'var(--cobalt)' : 'rgba(0,0,0,0)', color: isOpen ? '#fff' : 'var(--ink)' }}
+                {GROUPS.map((g, gi) => (
+                    <div key={g.label} className="mb-16 last:mb-0">
+                        <h3 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink-soft">
+                            <span className="font-medium text-ink">{g.label}</span>
+                            {g.note && <span>{g.note}</span>}
+                        </h3>
+                        {g.items.map((p, i) => {
+                            const id = `${gi}-${i}`;
+                            const isOpen = open === id;
+                            return (
+                                <motion.div
+                                    key={p.title}
+                                    className="border-b border-line first:border-t"
+                                    initial={{ opacity: 0, y: 30 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, margin: '-8%' }}
+                                    transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                                    onPointerEnter={() => setHover(id)}
+                                >
+                                    <button
+                                        onClick={() => setOpen(isOpen ? null : id)}
+                                        aria-expanded={isOpen}
+                                        className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-4 py-7 text-left md:py-9"
+                                        data-cursor={isOpen ? 'close' : 'open'}
                                     >
-                                        +
-                                    </motion.span>
-                                </span>
-                            </button>
+                                        <span>
+                                            <span className="block font-head text-4xl leading-[0.95] uppercase transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-6xl">
+                                                {p.title}
+                                            </span>
+                                            <span className="mt-2 block max-w-xl text-ink-soft transition-transform delay-[40ms] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3">
+                                                {p.blurb}
+                                            </span>
+                                        </span>
+                                        <span className="flex items-center gap-4 text-sm text-ink-soft">
+                                            <span className="hidden sm:inline">{p.date ?? 'Mastek'}</span>
+                                            <motion.span
+                                                className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-lg text-ink"
+                                                animate={{ rotate: isOpen ? 45 : 0, backgroundColor: isOpen ? 'var(--cobalt)' : 'rgba(0,0,0,0)', color: isOpen ? '#fff' : 'var(--ink)' }}
+                                            >
+                                                +
+                                            </motion.span>
+                                        </span>
+                                    </button>
 
-                            <AnimatePresence initial={false}>
-                                {isOpen && (
-                                    <motion.div
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: 'auto', opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                                        className="overflow-hidden"
-                                    >
-                                        <div className="grid gap-6 pb-10 md:grid-cols-[1fr_1.1fr]">
-                                            <Cover p={p} className="aspect-[16/10] md:hidden" />
-                                            <div>
-                                                <ul className="space-y-2 leading-relaxed text-ink-soft">
-                                                    {p.points.map((pt) => (
-                                                        <li key={pt} className="grid grid-cols-[14px_1fr] gap-3">
-                                                            <span className="mt-[0.7em] h-px w-full bg-ink-soft/60" />
-                                                            {pt}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                                <ul className="mt-5 flex flex-wrap gap-2">
-                                                    {p.tech.map((t) => (
-                                                        <li key={t} className="rounded-full bg-ink/[0.06] px-3 py-1 text-xs">
-                                                            {t}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                                <a
-                                                    href={p.link}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-fog transition-transform hover:scale-[1.03]"
-                                                >
-                                                    Open {p.linkLabel === 'GitHub' ? 'on GitHub' : 'live demo'}
-                                                    <span aria-hidden>↗</span>
-                                                </a>
-                                            </div>
-                                            <Cover p={p} className="hidden aspect-[16/10] md:block" />
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </motion.div>
-                    );
-                })}
+                                    <AnimatePresence initial={false}>
+                                        {isOpen && (
+                                            <motion.div
+                                                initial={{ height: 0, opacity: 0 }}
+                                                animate={{ height: 'auto', opacity: 1 }}
+                                                exit={{ height: 0, opacity: 0 }}
+                                                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="grid gap-6 pb-10 md:grid-cols-[1fr_1.1fr]">
+                                                    <Cover p={p} internal={g.internal} className="aspect-[16/10] md:hidden" />
+                                                    <div>
+                                                        <ul className="space-y-2 leading-relaxed text-ink-soft">
+                                                            {p.points.map((pt) => (
+                                                                <li key={pt} className="grid grid-cols-[14px_1fr] gap-3">
+                                                                    <span className="mt-[0.7em] h-px w-full bg-ink-soft/60" />
+                                                                    {pt}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                        <ul className="mt-5 flex flex-wrap gap-2">
+                                                            {p.tech.map((t) => (
+                                                                <li key={t} className="rounded-full bg-ink/[0.06] px-3 py-1 text-xs">
+                                                                    {t}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                        {p.link ? (
+                                                            <a
+                                                                href={p.link}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-fog transition-transform hover:scale-[1.03]"
+                                                            >
+                                                                Open {p.linkLabel === 'GitHub' ? 'on GitHub' : 'live demo'}
+                                                                <span aria-hidden>↗</span>
+                                                            </a>
+                                                        ) : (
+                                                            <p className="mt-6 text-sm text-ink-soft">Built for a client at Mastek, so the code and demo aren&apos;t public. Happy to walk you through it.</p>
+                                                        )}
+                                                    </div>
+                                                    <Cover p={p} internal={g.internal} className="hidden aspect-[16/10] md:block" />
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </motion.div>
+                            );
+                        })}
+                    </div>
+                ))}
             </div>
 
             {/* Floating preview that trails the pointer on desktop */}
@@ -163,14 +200,14 @@ export function Projects() {
                 aria-hidden
             >
                 <div className="relative h-full w-full overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgba(14,15,34,.55)]">
-                    {projects.map((p, i) => (
+                    {ALL.map(({ p, id, internal }) => (
                         <motion.div
-                            key={p.title}
+                            key={id}
                             className="absolute inset-0"
-                            animate={{ clipPath: hover === i ? 'inset(0% 0 0% 0)' : 'inset(100% 0 0% 0)' }}
+                            animate={{ clipPath: hover === id ? 'inset(0% 0 0% 0)' : 'inset(100% 0 0% 0)' }}
                             transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
                         >
-                            <Cover p={p} className="h-full w-full rounded-none" />
+                            <Cover p={p} internal={internal} className="h-full w-full rounded-none" />
                         </motion.div>
                     ))}
                 </div>

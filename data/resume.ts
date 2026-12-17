@@ -14,9 +14,11 @@ export type Project = {
     blurb: string;
     points: string[];
     tech: string[];
-    date: string;
-    link: string;
-    linkLabel: string;
+    /** shown in the row; internal work without a public date shows its company instead */
+    date?: string;
+    /** public code or demo; internal client work has none */
+    link?: string;
+    linkLabel?: string;
     image?: string;
 };
 
@@ -94,6 +96,56 @@ export const resumeData = {
             stack: ["scikit-learn", "CNNs", "YOLOv8", "TensorFlow"],
         },
     ] as Experience[],
+    // Internal client work at Mastek: no public code or demo.
+    mastekProjects: [
+        {
+            title: "AI Product Search",
+            blurb: "Hybrid RAG search that finds every part you need for what you want to build.",
+            points: [
+                "Search by goal, not by part name: ask for parts to build a drone and get every product used to build one.",
+                "Finds the right products even when the search words never appear in their names.",
+                "Hybrid retrieval: keyword and semantic search combined.",
+            ],
+            tech: ["Hybrid RAG", "Semantic search", "Keyword search", "LLMs"],
+        },
+        {
+            title: "Talent Nebula",
+            blurb: "An AI interview platform with a conversational voice bot and a call assistant.",
+            points: [
+                "Conversational voice bot that talks with candidates.",
+                "Call assistant that phones candidates and confirms their interviews automatically.",
+            ],
+            tech: ["Voice agents", "Conversational AI", "Voice calls"],
+        },
+        {
+            title: "Ambient Listening AI",
+            blurb: "Listens to a consultation and writes up the whole conversation as a report.",
+            points: [
+                "Real-time transcription of the full conversation between doctor, patient and family.",
+                "Turns the conversation into a complete report.",
+            ],
+            tech: ["Real-time transcription", "Speech-to-text", "LLM reports", "Healthcare"],
+        },
+        {
+            title: "AI-Powered Hospital Dashboard",
+            blurb: "OPD patient forecasting with a built-in AI assistant for analysis.",
+            points: [
+                "Forecasts OPD patient numbers.",
+                "AI assistant built into the dashboard to analyse the data.",
+            ],
+            tech: ["Forecasting", "Dashboards", "AI assistant", "Healthcare"],
+        },
+        {
+            title: "Patient Information Collector",
+            blurb: "A human-like voice bot that checks patients in before they see the doctor.",
+            points: [
+                "Patients talk to a natural, human-like conversation bot in the hospital and give their details before the consultation.",
+                "Hands each patient a token number.",
+                "Sends the patient's information straight to the doctor's desk.",
+            ],
+            tech: ["Voice agents", "Conversational AI", "Healthcare"],
+        },
+    ] as Project[],
     projects: [
         {
             title: "Enterprise Hybrid RAG",
