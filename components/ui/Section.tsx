@@ -1,5 +1,6 @@
 "use client";
 import { motion } from 'framer-motion';
+import { Cutout } from './Cutout';
 
 /**
  * Two-column CV block: the heading (and an optional visual) stays pinned on
@@ -27,7 +28,7 @@ export function Section({
                 <div className="md:col-span-5">
                     <div className="md:sticky md:top-24">
                         <motion.h2
-                            className="overflow-hidden font-display text-[clamp(3.5rem,8vw,7.5rem)] leading-[0.86] uppercase"
+                            className="overflow-hidden font-display text-[clamp(4rem,9vw,8.5rem)] leading-[0.86] uppercase"
                             initial="hidden"
                             whileInView="show"
                             viewport={{ once: true }}
@@ -39,7 +40,7 @@ export function Section({
                                         variants={{ hidden: { y: '105%', rotate: 6 }, show: { y: '0%', rotate: 0 } }}
                                         transition={{ duration: 0.9, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                                     >
-                                        {w}&nbsp;
+                                        <Cutout text={w} offset={i * 5} />&nbsp;
                                     </motion.span>
                                 </span>
                             ))}

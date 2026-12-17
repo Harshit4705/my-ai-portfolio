@@ -5,13 +5,72 @@ import { resumeData } from '@/data/resume';
 import { StickerPeel, type PeelState } from './three/StickerPeel';
 import { useIntroDone } from './Intro';
 import { Magnetic } from './ui/Magnetic';
+import { Cutout, cutoutStyle } from './ui/Cutout';
 
+/** One pose per chapter, each with its own resting tilt (radians) and image size (px) for the doodle overlay. */
 const CHAPTERS = [
-    { img: '/cutouts/wave.png', word: 'HELLO', alt: 'Sketch of Harshit waving' },
-    { img: '/cutouts/point.png', word: 'AI ENGINEER', alt: 'Sketch of Harshit pointing at his work' },
-    { img: '/cutouts/thumbs.png', word: 'SHIPPED', alt: 'Sketch of Harshit giving a thumbs up' },
-    { img: '/cutouts/arms.png', word: "LET'S TALK", alt: 'Sketch of Harshit with arms crossed, smiling' },
+    { img: '/cutouts/walk.png', size: [575, 1100], tilt: -0.05, word: 'HELLO', alt: 'Sketch of Harshit walking in and waving' },
+    { img: '/cutouts/laptop.png', size: [884, 1100], tilt: 0.04, word: 'AI ENGINEER', alt: 'Sketch of Harshit working on a laptop' },
+    { img: '/cutouts/marker.png', size: [444, 1100], tilt: -0.03, word: 'BUILDING', alt: 'Sketch of Harshit drawing with a marker' },
+    { img: '/cutouts/thumbs.png', size: [448, 1100], tilt: 0.05, word: 'SHIPPED', alt: 'Sketch of Harshit giving a thumbs up' },
+    { img: '/cutouts/coffee.png', size: [601, 1100], tilt: -0.04, word: "LET'S TALK", alt: 'Sketch of Harshit on a stool with a coffee' },
 ];
+
+/**
+ * Hand-drawn marks that draw themselves in around each pose, in the pose's
+ * image pixels: wave lines by the hand, code by the laptop, an arrow from the
+ * marker tip to the heading, a burst by the thumb, steam over the coffee.
+ */
+const DOODLES: string[][] = [
+    [
+        'M560 250 Q585 300 560 350', 'M592 222 Q628 300 592 378',
+        'M432 168 V232 M432 206 Q446 190 458 206 V232', 'M474 202 V232 M474 184 v2', 'M494 168 V212 M494 228 v2',
+        'M-10 640 H-95', 'M5 700 H-125', 'M-15 760 H-80',
+    ],
+    [
+        'M792 398 L760 424 L792 450', 'M810 456 L834 392', 'M852 398 L884 424 L852 450',
+        'M700 436 Q703 455 722 458 Q703 461 700 480 Q697 461 678 458 Q697 455 700 436 Z',
+        'M890 506 Q892 517 903 519 Q892 521 890 532 Q888 521 877 519 Q888 517 890 506 Z',
+    ],
+    [
+        'M8 136 C -60 150, -118 118, -150 168 S -190 262, -262 250', 'M-240 230 L-264 250 L-236 268',
+        'M-40 40 L-28 78 M-52 66 L-16 52',
+    ],
+    [
+        'M80 310 H38', 'M90 283 L56 260', 'M112 266 L98 226',
+        'M40 168 Q43 187 62 190 Q43 193 40 212 Q37 193 18 190 Q37 187 40 168 Z',
+    ],
+    [
+        'M472 438 q-14 -16 0 -32 t0 -32 t0 -32', 'M494 432 q-14 -16 0 -32 t0 -32', 'M516 438 q-14 -16 0 -32 t0 -32 t0 -32',
+    ],
+];
+
+function Doodles({ i }: { i: number }) {
+    const [w, h] = CHAPTERS[i].size;
+    return (
+        <motion.svg
+            viewBox={`0 0 ${w} ${h}`}
+            className="absolute inset-0 h-full w-full overflow-visible"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            aria-hidden
+        >
+            {DOODLES[i].map((d, j) => (
+                <motion.path
+                    key={j}
+                    d={d}
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ pathLength: { delay: 0.45 + j * 0.12, duration: 0.55, ease: 'easeInOut' }, opacity: { delay: 0.45 + j * 0.12, duration: 0.01 } }}
+                />
+            ))}
+        </motion.svg>
+    );
+}
 
 /** Big background word: letters flip in and out when the chapter changes. */
 function BigWord({ word, row }: { word: string; row: 0 | 1 }) {
@@ -20,7 +79,7 @@ function BigWord({ word, row }: { word: string; row: 0 | 1 }) {
         <AnimatePresence mode="popLayout" initial={false}>
             <motion.div key={word} className="flex whitespace-nowrap">
                 {text.split('').map((ch, i) => (
-                    <span key={i} className="inline-block">
+                    <span key={i} style={cutoutStyle(i)}>
                         <motion.span
                             className={`inline-block ${row === 1 ? 'text-transparent [-webkit-text-stroke:2px_var(--ink)]' : 'text-paper'}`}
                             initial={{ y: row === 0 ? '110%' : '-110%', rotate: row === 0 ? 8 : -8 }}
@@ -72,10 +131,10 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
             head: (
                 <>
                     <p className="mb-2 text-base font-medium md:mb-3 md:text-lg">Hi, I&apos;m</p>
-                    <h1 className="font-display text-[clamp(3.2rem,6.4vw,6.2rem)] leading-[0.88] uppercase">
-                        Harshit
+                    <h1 className="font-display text-[clamp(3.8rem,7.6vw,7.4rem)] leading-[0.88] uppercase">
+                        <Cutout text="Harshit" />
                         <br />
-                        Chawla
+                        <Cutout text="Chawla" offset={3} />
                     </h1>
                 </>
             ),
@@ -105,7 +164,7 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
         };
     if (i === 1)
         return {
-            head: <h2 className="font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[0.92] uppercase">What I do at Mastek</h2>,
+            head: <h2 className="font-display text-[clamp(2.8rem,5.2vw,4.8rem)] leading-[0.92]"><Cutout text="What I do at Mastek" /></h2>,
             body: (
                 <>
                     <p className="max-w-md text-base leading-snug md:text-lg">
@@ -122,13 +181,32 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
                 </>
             ),
         };
-    if (i === 3)
+    if (i === 2)
         return {
-            head: <h2 className="font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[0.92] uppercase">Your move</h2>,
+            head: <h2 className="font-display text-[clamp(2.8rem,5.2vw,4.8rem)] leading-[0.92]"><Cutout text="Lately I’ve built" /></h2>,
+            body: (
+                <>
+                    <ul className="max-w-md space-y-2.5 md:space-y-3">
+                        {resumeData.projects.slice(0, 4).map((p) => (
+                            <li key={p.title} className="flex items-baseline justify-between gap-4 border-b-2 border-ink/20 pb-2">
+                                <span className="text-base font-medium leading-snug md:text-lg">{p.title}</span>
+                                <span className="shrink-0 text-xs md:text-sm">{p.date}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <a href="#work" className="mt-3 inline-block text-sm font-medium underline underline-offset-4 md:mt-4">
+                        See all the work ↓
+                    </a>
+                </>
+            ),
+        };
+    if (i === 4)
+        return {
+            head: <h2 className="font-display text-[clamp(2.8rem,5.2vw,4.8rem)] leading-[0.92]"><Cutout text="Your move" /></h2>,
             body: (
                 <>
                     <p className="max-w-md text-base leading-snug md:text-lg">
-                        I&apos;m open to AI engineering roles and freelance builds. My phone is just below: open it, read my messages, grab my number.
+                        Pull up a stool. I&apos;m open to AI engineering roles and freelance builds. My phone is just below: tap it for my number, résumé and links.
                     </p>
                     <div className="mt-4 md:mt-6">
                         <Magnetic>
@@ -141,12 +219,12 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
             ),
         };
     return {
-        head: <h2 className="font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[0.92] uppercase">So far</h2>,
+        head: <h2 className="font-display text-[clamp(2.8rem,5.2vw,4.8rem)] leading-[0.92]"><Cutout text="So far" /></h2>,
         body: (
             <dl className="grid max-w-md grid-cols-2 gap-x-6 gap-y-5">
                 {resumeData.stats.map((s) => (
                     <div key={s.label} className="border-l-2 border-ink pl-3">
-                        <dd className="font-display text-4xl leading-none md:text-5xl">
+                        <dd className="font-head text-4xl leading-none md:text-5xl">
                             <Counter value={s.value} decimals={s.decimals} suffix={s.suffix} />
                         </dd>
                         <dt className="mt-1 text-sm leading-snug">{s.label}</dt>
@@ -158,14 +236,19 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
 }
 
 /**
- * Pinned scroll story. Each chapter is a sticker of a drawing, centred, with its
- * copy on either side. Between chapters the sticker rolls up like a poster to
- * reveal the next one, while the giant word behind it swaps letter by letter.
+ * Pinned scroll story. Each chapter is a sticker of a different pose, centred,
+ * with its copy on either side and doodles drawing themselves in around it.
+ * Between chapters the sticker rolls up like a poster from a different corner
+ * each time and the next one slaps down, while the giant word behind it swaps
+ * letter by letter.
  */
 export function Story() {
     const go = useIntroDone();
     const wrap = useRef<HTMLDivElement>(null);
     const state = useRef<PeelState>({ x: 0 });
+    const doodleFrame = useRef<HTMLDivElement>(null);
+    // the pose that has fully landed, or -1 mid-transition; doodles draw in only once a sticker settles
+    const [pose, setPose] = useState(0);
     const [chapter, setChapter] = useState(0);
     const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] });
     const drift = useTransform(scrollYProgress, [0, 1], ['0%', '-28%']);
@@ -178,6 +261,9 @@ export function Story() {
         state.current.x = x;
         // the copy switches halfway through the roll
         setChapter(Math.min(n, Math.round(x)));
+        const i = Math.floor(x);
+        const f = x - i;
+        setPose(x >= n ? n : f < 0.15 ? i : f > 0.85 ? i + 1 : -1);
     });
 
     return (
@@ -213,10 +299,16 @@ export function Story() {
                 >
                     <StickerPeel
                         srcs={CHAPTERS.map((c) => c.img)}
+                        tilts={CHAPTERS.map((c) => c.tilt)}
                         state={state}
+                        frame={doodleFrame}
                         className="h-full w-full"
                         label={CHAPTERS[chapter].alt}
                     />
+                    {/* positioned over the sticker by StickerPeel every frame */}
+                    <div ref={doodleFrame} className="pointer-events-none absolute left-0 top-0">
+                        <AnimatePresence>{pose >= 0 && <Doodles key={pose} i={pose} />}</AnimatePresence>
+                    </div>
                 </motion.div>
 
                 {/* chapter copy around the sticker: heading on the left, details on the right (stacked below it on phones) */}
@@ -249,7 +341,7 @@ export function Story() {
 
                 {/* chapter progress */}
                 <div className="absolute right-10 top-24 hidden flex-col items-end gap-2 md:flex" aria-hidden>
-                    <span className="font-display text-3xl">
+                    <span className="font-head text-3xl">
                         {String(chapter + 1).padStart(2, '0')}
                         <span className="opacity-40">/{String(CHAPTERS.length).padStart(2, '0')}</span>
                     </span>

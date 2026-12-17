@@ -89,7 +89,7 @@ export function Projects() {
                                 data-cursor={isOpen ? 'close' : 'open'}
                             >
                                 <span>
-                                    <span className="block font-display text-4xl leading-[0.95] uppercase transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-6xl">
+                                    <span className="block font-head text-4xl leading-[0.95] uppercase transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3 md:text-6xl">
                                         {p.title}
                                     </span>
                                     <span className="mt-2 block max-w-xl text-ink-soft transition-transform delay-[40ms] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-3">

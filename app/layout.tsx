@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import '@fontsource/anton';
+// Three voices: HC Cutout (Harshit's own hand-cut letters, public/fonts, declared in globals.css)
+// for the big words, Anton for informative headings, IBM Plex Sans/Mono for everything people read.
+import '@fontsource/anton/400.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';

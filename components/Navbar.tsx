@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { sections } from './sections';
 import { useActiveSection } from './useActiveSection';
+import { Logo } from './ui/Logo';
 
 export function Navbar() {
     const { scrollY } = useScroll();
@@ -28,8 +29,8 @@ export function Navbar() {
                     solid ? 'bg-paper/75 shadow-[0_1px_0_var(--line),0_12px_40px_-20px_rgba(22,26,51,.35)] backdrop-blur-xl' : ''
                 }`}
             >
-                <a href="#top" className="font-display text-2xl" aria-label="Back to top">
-                    HC<span className="inline-block h-2 w-2 translate-y-[-2px] rounded-full bg-ink align-middle ml-0.5" />
+                <a href="#top" className="group -my-1 block" aria-label="Harshit Chawla, back to top">
+                    <Logo className="h-11 w-auto transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-6 group-hover:scale-110" />
                 </a>
 
                 <nav className="hidden items-center rounded-full p-1 md:flex" aria-label="Sections">
@@ -80,7 +81,7 @@ export function Navbar() {
                                 key={s.id}
                                 href={`#${s.id}`}
                                 onClick={() => setOpen(false)}
-                                className="block py-2 font-display text-3xl uppercase"
+                                className="block py-2 font-head text-3xl uppercase"
                                 initial={{ x: -16, opacity: 0 }}
                                 animate={{ x: 0, opacity: 1 }}
                                 transition={{ delay: 0.05 * i + 0.1 }}

@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLenis } from './SmoothScroll';
+import { Logo } from './ui/Logo';
 
 const IntroContext = createContext(false);
 /** True once the preloader has finished, so the hero can start its entrance. */
@@ -70,6 +71,18 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
                             <span>harshit-chawla / cv</span>
                             <span>v2026.12</span>
                         </div>
+                        {/* the mark fills with ink from the bottom as the load progresses */}
+                        <motion.div
+                            className="relative mx-auto h-[30vh] md:h-[36vh]"
+                            initial={{ scale: 0.6, rotate: -8, opacity: 0 }}
+                            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+                        >
+                            <Logo className="h-full w-auto opacity-15" />
+                            <div className="absolute inset-0" style={{ clipPath: `inset(${100 - progress}% 0 0 0)` }}>
+                                <Logo className="h-full w-auto" />
+                            </div>
+                        </motion.div>
                         <div>
                             <div className="mb-4 flex flex-wrap gap-2 font-mono text-sm">
                                 {['Hars', 'hit', ' Chaw', 'la'].map((t, i) => (
@@ -88,7 +101,7 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
                             </div>
                             <div className="flex items-end justify-between gap-6">
                                 <p className="text-sm text-[#44200c]">{step}…</p>
-                                <p className="font-display text-[34vw] leading-[0.8] tabular-nums md:text-[22vw]">
+                                <p className="font-display text-[26vw] leading-[0.8] tabular-nums md:text-[16vw]">
                                     {progress}
                                 </p>
                             </div>

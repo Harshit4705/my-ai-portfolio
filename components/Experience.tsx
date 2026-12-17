@@ -35,7 +35,7 @@ function Role({ job, current }: { job: Job; current: boolean }) {
             <p className="text-sm text-ink-soft">
                 {job.start} – {job.end} · {job.location}
             </p>
-            <h3 className="mt-2 font-display text-4xl leading-[0.95] uppercase md:text-5xl">
+            <h3 className="mt-2 font-head text-4xl leading-[0.95] uppercase md:text-5xl">
                 {job.role}
                 <span className="text-ink-soft"> at </span>
                 <span className="text-cobalt">{job.company}</span>

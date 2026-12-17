@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { resumeData } from '@/data/resume';
 import { Magnetic } from './ui/Magnetic';
 import { Phone3D } from './phone/Phone3D';
+import { Cutout } from './ui/Cutout';
 
 const links = [
     { label: 'LinkedIn', href: resumeData.links.linkedin },
@@ -34,7 +35,7 @@ export function Contact() {
             <div className="mx-auto grid max-w-[1400px] items-center gap-6 md:grid-cols-12">
                 <div className="md:col-span-7">
                     <motion.h2
-                        className="font-display text-[clamp(4rem,12vw,11rem)] leading-[0.84] uppercase"
+                        className="font-display text-[clamp(4.5rem,14vw,13rem)] leading-[0.84] uppercase"
                         initial="hidden"
                         whileInView="show"
                         viewport={{ once: true, margin: '-10%' }}
@@ -46,7 +47,7 @@ export function Contact() {
                                     variants={{ hidden: { y: '110%', rotate: 5 }, show: { y: '0%', rotate: 0 } }}
                                     transition={{ duration: 0.9, delay: i * 0.09, ease: [0.22, 1, 0.36, 1] }}
                                 >
-                                    {w}
+                                    <Cutout text={w} offset={i * 4} />
                                 </motion.span>
                             </span>
                         ))}
@@ -98,7 +99,7 @@ export function Contact() {
                     </ul>
                 </div>
                 <div className="md:col-span-5">
-                    <Phone3D className="h-[640px] md:h-[78vh] md:min-h-[640px] [&>div:first-child]:h-[calc(100%-44px)]" />
+                    <Phone3D className="h-[500px] md:h-[70vh] md:min-h-[560px] [&>div:first-child]:h-[calc(100%-44px)]" />
                 </div>
             </div>
         </section>

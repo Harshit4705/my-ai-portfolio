@@ -2,6 +2,16 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* HC Cutout: hand-cut display letters traced from Harshit's own alphabet sheets (design/hc-cutout).
+   Letters and a little punctuation only; digits and anything else fall through to Anton. */
+@font-face {
+  font-family: 'HC Cutout';
+  src: url('/fonts/HCCutout-Regular.woff') format('woff'), url('/fonts/HCCutout-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
   --color-fog: var(--fog);
   --color-paper: var(--paper);
@@ -18,7 +28,8 @@
   --color-primary: var(--cobalt);
   --color-border: var(--line);
 
-  --font-display: 'Anton', 'Impact', ui-sans-serif, system-ui;
+  --font-display: 'HC Cutout', 'Anton', 'Impact', ui-sans-serif, system-ui;
+  --font-head: 'Anton', 'Impact', ui-sans-serif, system-ui;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }

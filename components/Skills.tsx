@@ -81,7 +81,7 @@ export function Skills() {
                         viewport={{ once: true, margin: '-10%' }}
                         transition={{ duration: 0.6, delay: (i % 2) * 0.1 }}
                     >
-                        <h3 className="font-display text-4xl uppercase">{g.group}</h3>
+                        <h3 className="font-head text-4xl uppercase">{g.group}</h3>
                         <p className="mt-3 text-lg leading-relaxed text-ink-soft">{g.items.join(', ')}</p>
                     </motion.div>
                 ))}
