@@ -213,7 +213,7 @@ function buildPhone() {
 
     // big mint button with a smiley
     const go = new THREE.Group();
-    const dm = new THREE.Mesh(dome(0.15, 0.08), mint);
+    const dm = new THREE.Mesh(dome(0.14, 0.08), mint);
     dm.rotation.x = Math.PI / 2;
     go.add(dm);
     go.add(face('#2c8f5a', 0.11, 0.081));
