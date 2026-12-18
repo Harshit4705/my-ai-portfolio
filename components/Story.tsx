@@ -132,16 +132,17 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
                 <>
                     <p className="mb-2 text-base font-medium md:mb-3 md:text-lg">Hi, I&apos;m</p>
                     <h1 className="font-display text-[clamp(3.8rem,7.6vw,7.4rem)] leading-[0.88] uppercase">
-                        <Cutout text="Harshit" />
+                        <Cutout text={resumeData.firstName} />
                         <br />
-                        <Cutout text="Chawla" offset={3} />
+                        <Cutout text={resumeData.lastName} offset={3} />
                     </h1>
                 </>
             ),
             body: (
                 <>
                     <p className="max-w-sm text-base leading-snug md:text-lg">
-                        {resumeData.title} at Mastek, Delhi. I build retrieval systems, voice agents and models that hold up in production.
+                        {resumeData.role}
+                        {resumeData.city && `, ${resumeData.city}`}. {resumeData.headline}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2 md:mt-6 md:gap-3">
                         <Magnetic>
@@ -151,8 +152,8 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
                         </Magnetic>
                         <Magnetic>
                             <a
-                                href="/resume.pdf"
-                                download="Harshit_Chawla_Resume.pdf"
+                                href={resumeData.resume}
+                                download={`${resumeData.firstName}_${resumeData.lastName}_Resume.pdf`}
                                 className="inline-flex h-11 items-center rounded-full border-2 border-ink bg-paper px-5 md:h-12 md:px-6 text-sm font-medium"
                             >
                                 Download résumé
@@ -164,12 +165,11 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
         };
     if (i === 1)
         return {
-            head: <h2 className="font-display text-[clamp(2.8rem,5.2vw,4.8rem)] leading-[0.92]"><Cutout text="What I do at Mastek" /></h2>,
+            head: <h2 className="font-display text-[clamp(2.8rem,5.2vw,4.8rem)] leading-[0.92]"><Cutout text={resumeData.company ? `What I do at ${resumeData.company}` : 'What I do'} /></h2>,
             body: (
                 <>
                     <p className="max-w-md text-base leading-snug md:text-lg">
-                        I compare LLMs on quality, latency and cost, swap expensive LLM calls for classic ML where it does the job just as well,
-                        and ship the FastAPI services and dashboards that planners use.
+                        {resumeData.whatIDo}
                     </p>
                     <ul className="mt-4 flex max-w-md flex-wrap gap-1.5 md:mt-5 md:gap-2">
                         {resumeData.interests.map((t) => (
@@ -187,7 +187,7 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
             body: (
                 <>
                     <ul className="max-w-md space-y-2.5 md:space-y-3">
-                        {resumeData.projects.slice(0, 4).map((p) => (
+                        {resumeData.projects.filter((p) => p.date).slice(0, 4).map((p) => (
                             <li key={p.title} className="flex items-baseline justify-between gap-4 border-b-2 border-ink/20 pb-2">
                                 <span className="text-base font-medium leading-snug md:text-lg">{p.title}</span>
                                 <span className="shrink-0 text-xs md:text-sm">{p.date}</span>
@@ -206,7 +206,7 @@ function chapterCopy(i: number): { head: React.ReactNode; body: React.ReactNode 
             body: (
                 <>
                     <p className="max-w-md text-base leading-snug md:text-lg">
-                        Pull up a stool. I&apos;m open to AI engineering roles and freelance builds. My phone is just below: tap it for my number, résumé and links.
+                        Pull up a stool. {resumeData.availability} My phone is just below: tap it for my number, résumé and links.
                     </p>
                     <div className="mt-4 md:mt-6">
                         <Magnetic>

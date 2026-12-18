@@ -1,0 +1,66 @@
+{
+  "items": [
+    {
+      "role": "AI Engineer Intern",
+      "company": "Mastek",
+      "start": "Jul 2026",
+      "end": "Present",
+      "location": "Delhi, India",
+      "summary": "Enterprise GenAI for business automation and decision support, built on Azure AI Foundry.",
+      "points": [
+        "Evaluating LLMs through Azure AI Foundry and picking models per use case on response quality, latency and cost.",
+        "Cutting the running cost of existing AI solutions by replacing suitable LLM-heavy components with traditional ML, without losing quality.",
+        "Building an AI inventory platform: demand forecasting, dynamic stock thresholds, inventory-risk intelligence and replenishment recommendations.",
+        "Shipped recommendation workflows for stock transfer, dealer rebalance and procurement, so planners can act on shortages and excess stock.",
+        "Integrating ML inference, FastAPI services and interactive dashboards end to end.",
+        "Working on real-time AI voice-call agents with low-latency, reliable multi-turn conversations.",
+        "Running QA and structured evaluation on AI systems to find edge cases, response-quality issues and failure modes."
+      ],
+      "stack": [
+        "Azure AI Foundry",
+        "LLMs",
+        "FastAPI",
+        "Forecasting",
+        "Voice agents"
+      ]
+    },
+    {
+      "role": "Freelance AI Developer",
+      "company": "NexAdvent Digital Solutions",
+      "start": "Feb 2026",
+      "end": "Mar 2026",
+      "location": "Remote",
+      "summary": "Designed and shipped HairTry, a virtual hair-colour try-on for the web.",
+      "points": [
+        "Built real-time hair segmentation with a custom TinyHair v2 model, working from both webcam and photo upload.",
+        "Wired model inference into the web interface for a smooth live preview.",
+        "Delivered colour intensity, shade selection, before/after comparison and one-click export, then deployed the demo on Netlify."
+      ],
+      "stack": [
+        "Segmentation",
+        "TinyHair v2",
+        "React",
+        "Netlify"
+      ]
+    },
+    {
+      "role": "AI & ML Trainee",
+      "company": "ShapeMySkills Pvt. Ltd.",
+      "start": "Jun 2025",
+      "end": "Jul 2025",
+      "location": "New Delhi, India",
+      "summary": "Forecasting, image classification and object detection projects.",
+      "points": [
+        "Built rental-demand forecasting models that reached 85%+ prediction accuracy.",
+        "Trained CNN image classifiers on CIFAR-10 and a YOLOv8 waste-classification system.",
+        "Improved models through preprocessing, hyperparameter tuning and code reviews."
+      ],
+      "stack": [
+        "scikit-learn",
+        "CNNs",
+        "YOLOv8",
+        "TensorFlow"
+      ]
+    }
+  ]
+}

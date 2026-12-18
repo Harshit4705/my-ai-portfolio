@@ -1,0 +1,161 @@
+# Forms for editing the portfolio at /admin.
+# Saving commits the changed file in /content to GitHub; Vercel then redeploys.
+
+backend:
+  name: github
+  repo: Harshit4705/my-ai-portfolio
+  branch: main
+  # GitHub login runs through this site's own /api/decap routes
+  base_url: https://harshitchawla.vercel.app
+  auth_endpoint: api/decap/auth
+  commit_messages:
+    update: "Update {{collection}} via /admin"
+    uploadMedia: "Upload {{path}} via /admin"
+
+# lets `npx decap-server` edit the files on this computer, without logging in
+local_backend: true
+
+site_url: https://harshitchawla.vercel.app
+display_url: https://harshitchawla.vercel.app
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: content
+    label: Portfolio
+    editor: { preview: false }
+    files:
+      # ─────────────────────────── profile ───────────────────────────
+      - name: profile
+        label: "Profile & current job"
+        file: content/profile.json
+        fields:
+          - { name: firstName, label: "First name", widget: string }
+          - { name: lastName, label: "Last name", widget: string }
+          - { name: name, label: "Full name", widget: string }
+          - { name: title, label: "Job title", widget: string, hint: "e.g. AI Engineer" }
+          - name: company
+            label: "Current company"
+            widget: string
+            required: false
+            hint: "Shown as “AI Engineer at …” and “What I do at …”. Leave empty if you're between jobs."
+          - { name: city, label: "City", widget: string, hint: "Shown next to your job in the hero and in the footer clock" }
+          - { name: location, label: "Location (contact card)", widget: string, hint: "e.g. Delhi, India" }
+          - { name: timezone, label: "Time zone", widget: string, hint: "For the footer clock, e.g. Asia/Kolkata" }
+          - { name: timezoneLabel, label: "Time zone short name", widget: string, hint: "e.g. IST" }
+          - { name: email, label: "Email", widget: string }
+          - { name: phone, label: "Phone", widget: string }
+          - { name: portfolio, label: "Portfolio URL", widget: string }
+          - name: resume
+            label: "Résumé PDF"
+            widget: file
+            hint: "Upload a new PDF to replace the one people download"
+          - name: links
+            label: "Links"
+            widget: object
+            fields:
+              - { name: linkedin, label: "LinkedIn URL", widget: string }
+              - { name: github, label: "GitHub URL", widget: string }
+              - { name: huggingface, label: "Hugging Face URL", widget: string }
+          - { name: headline, label: "One-line headline", widget: text, hint: "Under your name on the first screen, and in Google results" }
+          - { name: summary, label: "Summary", widget: text, hint: "Used for the page description in search results and link previews" }
+          - { name: whatIDo, label: "“What I do” paragraph", widget: text, hint: "Second chapter of the scroll story" }
+          - { name: interests, label: "Interests (chips)", widget: list, field: { name: item, label: Interest, widget: string } }
+          - { name: availability, label: "Availability line", widget: string, hint: "e.g. I'm open to AI engineering roles and freelance builds." }
+          - name: stats
+            label: "Stats (“So far” chapter)"
+            widget: list
+            summary: "{{fields.value}}{{fields.suffix}} {{fields.label}}"
+            fields:
+              - { name: value, label: "Number", widget: number, value_type: float }
+              - { name: suffix, label: "After the number", widget: string, required: false, hint: "e.g. %+ (leave empty for none)" }
+              - { name: label, label: "Label", widget: string }
+              - { name: decimals, label: "Decimal places", widget: number, value_type: int, default: 0, min: 0, max: 3 }
+
+      # ─────────────────────────── experience ───────────────────────────
+      - name: experience
+        label: "Experience"
+        file: content/experience.json
+        fields:
+          - name: items
+            label: "Jobs (newest first)"
+            label_singular: "job"
+            widget: list
+            summary: "{{fields.role}} · {{fields.company}} ({{fields.start}} – {{fields.end}})"
+            fields:
+              - { name: role, label: "Role", widget: string }
+              - { name: company, label: "Company", widget: string }
+              - { name: start, label: "Start", widget: string, hint: "e.g. Jul 2026" }
+              - { name: end, label: "End", widget: string, hint: "e.g. Present" }
+              - { name: location, label: "Location", widget: string }
+              - { name: summary, label: "One-line summary", widget: text }
+              - { name: points, label: "What you did", widget: list, field: { name: point, label: Point, widget: text } }
+              - { name: stack, label: "Tools (chips)", widget: list, field: { name: item, label: Tool, widget: string } }
+
+      # ─────────────────────────── projects ───────────────────────────
+      - name: projects
+        label: "Projects"
+        file: content/projects.json
+        fields:
+          - name: items
+            label: "Projects"
+            label_singular: "project"
+            widget: list
+            hint: "Work projects are grouped under “At <company>”, in the order the companies first appear here, so put your newest job's work at the top."
+            summary: "{{fields.title}} {{fields.company}}"
+            fields:
+              - { name: title, label: "Title", widget: string }
+              - name: company
+                label: "Built at (company)"
+                widget: string
+                required: false
+                hint: "For work done at a job, e.g. Mastek. Leave empty for side projects and freelance work."
+              - { name: blurb, label: "One-line description", widget: text }
+              - { name: points, label: "Details", widget: list, field: { name: point, label: Point, widget: text } }
+              - { name: tech, label: "Tech (chips)", widget: list, field: { name: item, label: Tech, widget: string } }
+              - { name: date, label: "Date", widget: string, required: false, hint: "e.g. Mar 2026. Side projects with a date also appear in the “Lately I've built” chapter." }
+              - { name: link, label: "Code or demo link", widget: string, required: false }
+              - name: linkLabel
+                label: "Link type"
+                widget: select
+                required: false
+                options: ["GitHub", "Live demo"]
+              - { name: image, label: "Cover image", widget: image, required: false, hint: "Wide screenshot, about 1280×800" }
+
+      # ─────────────────────────── skills ───────────────────────────
+      - name: skills
+        label: "Skills"
+        file: content/skills.json
+        fields:
+          - name: groups
+            label: "Skill groups"
+            label_singular: "group"
+            widget: list
+            summary: "{{fields.group}}"
+            fields:
+              - { name: group, label: "Group name", widget: string }
+              - { name: items, label: "Skills", widget: list, field: { name: item, label: Skill, widget: string } }
+
+      # ─────────────────────────── recognition ───────────────────────────
+      - name: recognition
+        label: "Awards & education"
+        file: content/recognition.json
+        fields:
+          - name: achievements
+            label: "Awards"
+            label_singular: "award"
+            widget: list
+            summary: "{{fields.title}} · {{fields.org}}"
+            fields:
+              - { name: title, label: "Award", widget: string }
+              - { name: org, label: "Where", widget: string }
+              - { name: date, label: "Date", widget: string }
+          - name: education
+            label: "Education"
+            widget: list
+            summary: "{{fields.degree}} · {{fields.school}}"
+            fields:
+              - { name: school, label: "School", widget: string }
+              - { name: degree, label: "Degree", widget: string }
+              - { name: date, label: "Years", widget: string }
+              - { name: score, label: "Score", widget: string }

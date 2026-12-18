@@ -1,0 +1,168 @@
+{
+  "items": [
+    {
+      "company": "Mastek",
+      "title": "AI Product Search",
+      "blurb": "Hybrid RAG search that finds every part you need for what you want to build.",
+      "points": [
+        "Search by goal, not by part name: ask for parts to build a drone and get every product used to build one.",
+        "Finds the right products even when the search words never appear in their names.",
+        "Hybrid retrieval: keyword and semantic search combined."
+      ],
+      "tech": [
+        "Hybrid RAG",
+        "Semantic search",
+        "Keyword search",
+        "LLMs"
+      ]
+    },
+    {
+      "company": "Mastek",
+      "title": "Talent Nebula",
+      "blurb": "An AI interview platform with a conversational voice bot and a call assistant.",
+      "points": [
+        "Conversational voice bot that talks with candidates.",
+        "Call assistant that phones candidates and confirms their interviews automatically."
+      ],
+      "tech": [
+        "Voice agents",
+        "Conversational AI",
+        "Voice calls"
+      ]
+    },
+    {
+      "company": "Mastek",
+      "title": "Ambient Listening AI",
+      "blurb": "Listens to a consultation and writes up the whole conversation as a report.",
+      "points": [
+        "Real-time transcription of the full conversation between doctor, patient and family.",
+        "Turns the conversation into a complete report."
+      ],
+      "tech": [
+        "Real-time transcription",
+        "Speech-to-text",
+        "LLM reports",
+        "Healthcare"
+      ]
+    },
+    {
+      "company": "Mastek",
+      "title": "AI-Powered Hospital Dashboard",
+      "blurb": "OPD patient forecasting with a built-in AI assistant for analysis.",
+      "points": [
+        "Forecasts OPD patient numbers.",
+        "AI assistant built into the dashboard to analyse the data."
+      ],
+      "tech": [
+        "Forecasting",
+        "Dashboards",
+        "AI assistant",
+        "Healthcare"
+      ]
+    },
+    {
+      "company": "Mastek",
+      "title": "Patient Information Collector",
+      "blurb": "A human-like voice bot that checks patients in before they see the doctor.",
+      "points": [
+        "Patients talk to a natural, human-like conversation bot in the hospital and give their details before the consultation.",
+        "Hands each patient a token number.",
+        "Sends the patient's information straight to the doctor's desk."
+      ],
+      "tech": [
+        "Voice agents",
+        "Conversational AI",
+        "Healthcare"
+      ]
+    },
+    {
+      "title": "Enterprise Hybrid RAG",
+      "blurb": "Keyword and semantic search fused into one retrieval pipeline for enterprise knowledge.",
+      "points": [
+        "BM25 and vector search combined with rank fusion.",
+        "Modular ingestion, embedding, retrieval and fusion, ready to grow into corrective and agentic retrieval.",
+        "Quality gates with pytest, Ruff and mypy; served through FastAPI."
+      ],
+      "tech": [
+        "FastAPI",
+        "BM25",
+        "Vector search",
+        "Sentence Transformers"
+      ],
+      "date": "Sep 2026",
+      "link": "https://github.com/Harshit4705",
+      "linkLabel": "GitHub"
+    },
+    {
+      "title": "AI-Researcher",
+      "blurb": "A research assistant that answers from your own PDFs, with citations.",
+      "points": [
+        "Project-specific PDF workspaces and conversational document analysis.",
+        "Grounded RAG answers over FAISS with citation tracking.",
+        "FastAPI backend with a Next.js frontend."
+      ],
+      "tech": [
+        "FastAPI",
+        "LangChain",
+        "Next.js",
+        "FAISS"
+      ],
+      "date": "Nov 2025",
+      "link": "https://github.com/Harshit4705/AI-Researcher",
+      "linkLabel": "GitHub",
+      "image": "/project-researcher.png"
+    },
+    {
+      "title": "Code Review Agent",
+      "blurb": "A multi-step agent that reviews repositories for security and quality issues.",
+      "points": [
+        "LangGraph orchestrates the analysis steps.",
+        "Flags vulnerabilities, code-quality problems and best-practice gaps.",
+        "Repository-aware through the GitHub API."
+      ],
+      "tech": [
+        "LangGraph",
+        "Static analysis",
+        "GitHub API"
+      ],
+      "date": "Aug 2025",
+      "link": "https://github.com/Harshit4705/Code-Review-Agent",
+      "linkLabel": "GitHub",
+      "image": "/project-code-review.png"
+    },
+    {
+      "title": "Custom GPT Language Model",
+      "blurb": "A transformer language model written from scratch and trained on TinyStories.",
+      "points": [
+        "Attention, positional encoding and training loop implemented by hand in PyTorch.",
+        "Interactive Gradio demo on Hugging Face Spaces."
+      ],
+      "tech": [
+        "PyTorch",
+        "Transformers",
+        "Hugging Face"
+      ],
+      "date": "Jun 2025",
+      "link": "https://huggingface.co/spaces/Harshit4705/AI-Story-Generator",
+      "linkLabel": "Live demo",
+      "image": "/project-story.png"
+    },
+    {
+      "title": "HairTry",
+      "blurb": "Try a new hair colour live on webcam, powered by real-time segmentation.",
+      "points": [
+        "Custom TinyHair v2 model for precise hair-region masks.",
+        "Shade, intensity, before/after slider and export."
+      ],
+      "tech": [
+        "Computer vision",
+        "Segmentation",
+        "React"
+      ],
+      "date": "Mar 2026",
+      "link": "https://incomparable-shortbread-e533df.netlify.app",
+      "linkLabel": "Live demo",
+      "image": "/project-hairtry.png"
+    }
+  ]
+}

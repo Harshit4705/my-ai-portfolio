@@ -1,0 +1,73 @@
+{
+  "groups": [
+    {
+      "group": "AI/ML & GenAI",
+      "items": [
+        "PyTorch",
+        "TensorFlow",
+        "scikit-learn",
+        "LangChain",
+        "LangGraph",
+        "Transformers",
+        "Hugging Face",
+        "YOLOv8",
+        "RAG",
+        "Agentic AI"
+      ]
+    },
+    {
+      "group": "Cloud & LLM",
+      "items": [
+        "Azure AI Foundry",
+        "Gemini API",
+        "Groq API",
+        "Prompt engineering",
+        "Model evaluation"
+      ]
+    },
+    {
+      "group": "Backend & data",
+      "items": [
+        "FastAPI",
+        "REST APIs",
+        "WebSocket",
+        "FAISS",
+        "ChromaDB",
+        "MongoDB",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "group": "Frontend",
+      "items": [
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "Streamlit",
+        "Gradio"
+      ]
+    },
+    {
+      "group": "Languages",
+      "items": [
+        "Python",
+        "TypeScript",
+        "JavaScript",
+        "SQL",
+        "HTML/CSS"
+      ]
+    },
+    {
+      "group": "Tools",
+      "items": [
+        "Git",
+        "Postman",
+        "VS Code",
+        "WSL",
+        "PuTTY",
+        "MongoDB Compass",
+        "pgAdmin"
+      ]
+    }
+  ]
+}

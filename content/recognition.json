@@ -1,0 +1,33 @@
+{
+  "achievements": [
+    {
+      "title": "1st place, GenAI Hackathon",
+      "org": "IIT Delhi",
+      "date": "Jan 2025"
+    },
+    {
+      "title": "Winner, Execute AI Innovation Competition",
+      "org": "IITM Janakpuri",
+      "date": "Mar 2025"
+    },
+    {
+      "title": "Top 100 finalist, Execute 4.0 Hackathon",
+      "org": "DTU",
+      "date": "Mar 2025"
+    }
+  ],
+  "education": [
+    {
+      "school": "Institute of Information Technology and Management (GGSIPU)",
+      "degree": "Bachelor of Computer Applications",
+      "date": "2023 – 2026",
+      "score": "CGPA 8.38/10"
+    },
+    {
+      "school": "Maharaja Agrasen Model School, Pitampura",
+      "degree": "Senior Secondary (12th)",
+      "date": "2022 – 2023",
+      "score": "86%"
+    }
+  ]
+}

@@ -21,7 +21,7 @@ export function Footer() {
                 <span className="flex items-center gap-3">
                     <Logo className="h-8 w-auto text-ink" />© {new Date().getFullYear()} {resumeData.name}
                 </span>
-                <span>Delhi {time && `· ${time} IST`}</span>
+                <span>{resumeData.city} {time && `· ${time} ${resumeData.timezoneLabel}`}</span>
                 <a href="#top" className="hover:text-ink">Back to top ↑</a>
             </div>
             <motion.p

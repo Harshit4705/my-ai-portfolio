@@ -30,7 +30,7 @@ function FusionCover() {
 function InternalCover({ p }: { p: Project }) {
     return (
         <div className="flex h-full w-full flex-col justify-between bg-[#1c1c22] p-6 text-[#f5f3ee]" aria-hidden>
-            <span className="font-mono text-xs uppercase tracking-widest text-[#d9b9a0]">Built at Mastek · internal</span>
+            <span className="font-mono text-xs uppercase tracking-widest text-[#d9b9a0]">Built at {p.company} · internal</span>
             <span className="font-head text-4xl leading-[0.95] uppercase">{p.title}</span>
             <span className="flex flex-wrap gap-1.5">
                 {p.tech.slice(0, 3).map((t) => (
@@ -43,13 +43,13 @@ function InternalCover({ p }: { p: Project }) {
     );
 }
 
-function Cover({ p, internal = false, className = '' }: { p: Project; internal?: boolean; className?: string }) {
+function Cover({ p, className = '' }: { p: Project; className?: string }) {
     return (
         <div className={`overflow-hidden rounded-2xl bg-ink/5 ${className}`}>
             {p.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.image} alt={`${p.title} screenshot`} className="h-full w-full object-cover" />
-            ) : internal ? (
+            ) : p.company ? (
                 <InternalCover p={p} />
             ) : (
                 <FusionCover />
@@ -58,11 +58,21 @@ function Cover({ p, internal = false, className = '' }: { p: Project; internal?:
     );
 }
 
+/**
+ * Work projects are grouped by the company they were built at, in the order
+ * those companies first appear in the list (put the newest job's work first);
+ * projects without a company are side projects and freelance work.
+ */
+const companies = [...new Set(resumeData.projects.flatMap((p) => (p.company ? [p.company] : [])))];
+const side = resumeData.projects.filter((p) => !p.company);
 const GROUPS = [
-    { label: 'At Mastek', note: 'Client work · code is private', items: resumeData.mastekProjects, internal: true },
-    { label: 'Side projects & freelance', note: null, items: resumeData.projects, internal: false },
+    ...companies.map((c) => ({ label: `At ${c}`, note: 'Client work · code is private', items: resumeData.projects.filter((p) => p.company === c) })),
+    ...(side.length ? [{ label: 'Side projects & freelance', note: null, items: side }] : []),
 ];
-const ALL = GROUPS.flatMap((g, gi) => g.items.map((p, i) => ({ p, id: `${gi}-${i}`, internal: g.internal })));
+const ALL = GROUPS.flatMap((g, gi) => g.items.map((p, i) => ({ p, id: `${gi}-${i}` })));
+const NOTE = companies.length
+    ? `What I build at ${companies.join(' and ')}${side.length ? ', then side projects and freelance work' : ''}. Open a row for details.`
+    : 'Side projects and freelance work. Open a row for details.';
 
 export function Projects() {
     const [hover, setHover] = useState<string | null>(null);
@@ -85,7 +95,7 @@ export function Projects() {
         <Section
             id="work"
             title="Selected work"
-            note="What I build at Mastek, then side projects and freelance work. Open a row for details."
+            note={NOTE}
         >
             <div
                 onPointerMove={(e) => {
@@ -128,7 +138,7 @@ export function Projects() {
                                             </span>
                                         </span>
                                         <span className="flex items-center gap-4 text-sm text-ink-soft">
-                                            <span className="hidden sm:inline">{p.date ?? 'Mastek'}</span>
+                                            <span className="hidden sm:inline">{p.date ?? p.company}</span>
                                             <motion.span
                                                 className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-lg text-ink"
                                                 animate={{ rotate: isOpen ? 45 : 0, backgroundColor: isOpen ? 'var(--cobalt)' : 'rgba(0,0,0,0)', color: isOpen ? '#fff' : 'var(--ink)' }}
@@ -148,7 +158,7 @@ export function Projects() {
                                                 className="overflow-hidden"
                                             >
                                                 <div className="grid gap-6 pb-10 md:grid-cols-[1fr_1.1fr]">
-                                                    <Cover p={p} internal={g.internal} className="aspect-[16/10] md:hidden" />
+                                                    <Cover p={p} className="aspect-[16/10] md:hidden" />
                                                     <div>
                                                         <ul className="space-y-2 leading-relaxed text-ink-soft">
                                                             {p.points.map((pt) => (
@@ -175,11 +185,11 @@ export function Projects() {
                                                                 Open {p.linkLabel === 'GitHub' ? 'on GitHub' : 'live demo'}
                                                                 <span aria-hidden>↗</span>
                                                             </a>
-                                                        ) : (
-                                                            <p className="mt-6 text-sm text-ink-soft">Built for a client at Mastek, so the code and demo aren&apos;t public. Happy to walk you through it.</p>
-                                                        )}
+                                                        ) : p.company ? (
+                                                            <p className="mt-6 text-sm text-ink-soft">Built for a client at {p.company}, so the code and demo aren&apos;t public. Happy to walk you through it.</p>
+                                                        ) : null}
                                                     </div>
-                                                    <Cover p={p} internal={g.internal} className="hidden aspect-[16/10] md:block" />
+                                                    <Cover p={p} className="hidden aspect-[16/10] md:block" />
                                                 </div>
                                             </motion.div>
                                         )}
@@ -200,14 +210,14 @@ export function Projects() {
                 aria-hidden
             >
                 <div className="relative h-full w-full overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgba(14,15,34,.55)]">
-                    {ALL.map(({ p, id, internal }) => (
+                    {ALL.map(({ p, id }) => (
                         <motion.div
                             key={id}
                             className="absolute inset-0"
                             animate={{ clipPath: hover === id ? 'inset(0% 0 0% 0)' : 'inset(100% 0 0% 0)' }}
                             transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
                         >
-                            <Cover p={p} internal={internal} className="h-full w-full rounded-none" />
+                            <Cover p={p} className="h-full w-full rounded-none" />
                         </motion.div>
                     ))}
                 </div>

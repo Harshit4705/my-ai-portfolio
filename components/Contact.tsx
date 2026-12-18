@@ -10,7 +10,7 @@ const links = [
     { label: 'LinkedIn', href: resumeData.links.linkedin },
     { label: 'GitHub', href: resumeData.links.github },
     { label: 'Hugging Face', href: resumeData.links.huggingface },
-    { label: 'Résumé (PDF)', href: '/resume.pdf', download: true },
+    { label: 'Résumé (PDF)', href: resumeData.resume, download: true },
 ];
 
 export function Contact() {
@@ -54,7 +54,7 @@ export function Contact() {
                     </motion.h2>
 
                     <p className="mt-8 max-w-md text-lg">
-                        I&apos;m open to AI engineering roles and freelance builds. Email is the fastest way to reach me.
+                        {resumeData.availability} Email is the fastest way to reach me.
                     </p>
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                         <Magnetic strength={0.25}>

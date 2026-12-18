@@ -1,0 +1,57 @@
+{
+  "firstName": "Harshit",
+  "lastName": "Chawla",
+  "name": "Harshit Chawla",
+  "title": "AI Engineer",
+  "company": "Mastek",
+  "city": "Delhi",
+  "location": "Delhi, India",
+  "timezone": "Asia/Kolkata",
+  "timezoneLabel": "IST",
+  "email": "harshitchawlawork@gmail.com",
+  "phone": "+91-9560700282",
+  "portfolio": "https://harshitchawla.vercel.app",
+  "resume": "/resume.pdf",
+  "links": {
+    "linkedin": "https://linkedin.com/in/harshitchawla4705",
+    "github": "https://github.com/Harshit4705",
+    "huggingface": "https://huggingface.co/Harshit4705"
+  },
+  "headline": "I build retrieval systems, voice agents and models that hold up in production.",
+  "summary": "AI Engineer at Mastek, building enterprise GenAI on Azure AI Foundry. I compare LLMs on quality, latency and cost, swap expensive LLM calls for classic ML where it does the job just as well, and ship the FastAPI services and dashboards that put models in front of planners. Before that I trained a transformer from scratch, shipped a real-time hair segmentation app for a client, and won the GenAI Hackathon at IIT Delhi.",
+  "whatIDo": "I compare LLMs on quality, latency and cost, swap expensive LLM calls for classic ML where it does the job just as well, and ship the FastAPI services and dashboards that planners use.",
+  "interests": [
+    "Generative AI",
+    "Agentic systems",
+    "Enterprise RAG",
+    "AI product engineering",
+    "Research automation"
+  ],
+  "availability": "I'm open to AI engineering roles and freelance builds.",
+  "stats": [
+    {
+      "value": 3,
+      "suffix": "",
+      "label": "AI roles since 2025",
+      "decimals": 0
+    },
+    {
+      "value": 8.38,
+      "suffix": "",
+      "label": "BCA CGPA, GGSIPU",
+      "decimals": 2
+    },
+    {
+      "value": 85,
+      "suffix": "%+",
+      "label": "forecast accuracy, rental demand model",
+      "decimals": 0
+    },
+    {
+      "value": 2,
+      "suffix": "",
+      "label": "hackathon wins in 2025",
+      "decimals": 0
+    }
+  ]
+}

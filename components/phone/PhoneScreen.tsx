@@ -126,7 +126,7 @@ function Home({ openContact }: { openContact: () => void }) {
                     delay={0.05}
                 />
                 <Tile label="Projects" sub="things I've built" bg="#ffd84d" edge="#e0b01c" fg="#5a3d00" href="#work" delay={0.12} />
-                <Tile label="Résumé" sub="one-page PDF" bg="#6fe0a0" edge="#3bb874" fg="#0d4a28" href="/resume.pdf" download="Harshit_Chawla_Resume.pdf" delay={0.19} />
+                <Tile label="Résumé" sub="one-page PDF" bg="#6fe0a0" edge="#3bb874" fg="#0d4a28" href={resumeData.resume} download={`${resumeData.firstName}_${resumeData.lastName}_Resume.pdf`} delay={0.19} />
                 <Tile label="LinkedIn" sub="let's connect" bg="#5b9bf7" edge="#2f6fd6" fg="#0b2a66" href={resumeData.links.linkedin} delay={0.26} />
                 <Tile label="GitHub" sub="see the code" bg="#232a3b" edge="#0f141f" fg="#ffffff" href={resumeData.links.github} delay={0.33} />
             </div>
@@ -167,7 +167,7 @@ function ContactApp({ back }: { back: () => void }) {
                     <img src="/me.jpg" alt="" className="h-[64px] w-[64px] -rotate-3 rounded-[20px] object-cover ring-[3px] ring-white shadow-[0_4px_10px_rgba(27,19,14,.3)]" />
                     <div>
                         <p className="font-head text-[28px] leading-none uppercase">{resumeData.name}</p>
-                        <p className="mt-1 text-[13px] font-medium">{resumeData.title} · Mastek</p>
+                        <p className="mt-1 text-[13px] font-medium">{resumeData.company ? `${resumeData.title} · ${resumeData.company}` : resumeData.title}</p>
                     </div>
                 </div>
                 <div className="mt-3.5 grid grid-cols-2 gap-3">
