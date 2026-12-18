@@ -61,13 +61,13 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
                 {show && (
                     <motion.div
                         key="preloader"
-                        className="fixed inset-0 z-[90] flex flex-col justify-between bg-[#ff5f1f] p-6 text-[#1b130e] md:p-10"
+                        className="fixed inset-0 z-[90] flex flex-col justify-between bg-[var(--fog)] p-6 text-[var(--ink)] md:p-10"
                         exit={{ clipPath: 'inset(0 0 100% 0)' }}
                         initial={{ clipPath: 'inset(0 0 0% 0)' }}
                         transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
                         aria-live="polite"
                     >
-                        <div className="flex justify-between font-mono text-xs text-[#44200c]">
+                        <div className="flex justify-between font-mono text-xs text-[#4b4b57]">
                             <span>harshit-chawla / cv</span>
                             <span>v2026.12</span>
                         </div>
@@ -91,22 +91,22 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
                                         initial={{ opacity: 0, y: 12 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: 0.12 * i, duration: 0.4 }}
-                                        className="rounded-md border border-[#1b130e] px-2 py-1"
+                                        className="rounded-md border border-[#1c1c22] px-2 py-1"
                                         style={{ background: `rgba(255,241,224,${0.2 + i * 0.18})` }}
                                     >
                                         {t.trim()}
-                                        <span className="ml-2 text-[10px] text-[#44200c]">{[4123, 1047, 952, 30811][i]}</span>
+                                        <span className="ml-2 text-[10px] text-[#4b4b57]">{[4123, 1047, 952, 30811][i]}</span>
                                     </motion.span>
                                 ))}
                             </div>
                             <div className="flex items-end justify-between gap-6">
-                                <p className="text-sm text-[#44200c]">{step}…</p>
+                                <p className="text-sm text-[#4b4b57]">{step}…</p>
                                 <p className="font-display text-[26vw] leading-[0.8] tabular-nums md:text-[16vw]">
                                     {progress}
                                 </p>
                             </div>
-                            <div className="mt-6 h-px w-full bg-[#1b130e33]">
-                                <div className="h-px bg-[#1b130e]" style={{ width: `${progress}%` }} />
+                            <div className="mt-6 h-px w-full bg-[#1c1c2233]">
+                                <div className="h-px bg-[#1c1c22]" style={{ width: `${progress}%` }} />
                             </div>
                         </div>
                     </motion.div>

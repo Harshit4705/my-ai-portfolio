@@ -8,14 +8,14 @@ import { Section } from './ui/Section';
 function FusionCover() {
     const rows = [0, 1, 2, 3, 4];
     return (
-        <svg viewBox="0 0 400 250" className="h-full w-full bg-[#1b130e]" aria-hidden>
+        <svg viewBox="0 0 400 250" className="h-full w-full bg-[#1c1c22]" aria-hidden>
             {rows.map((i) => (
                 <g key={i}>
-                    <rect x="30" y={35 + i * 38} width={90 - i * 12} height="16" rx="8" fill="#ff5f1f" opacity={0.9 - i * 0.14} />
-                    <rect x={280 + i * 8} y={35 + i * 38} width={90 - i * 8} height="16" rx="8" fill="#fff1e0" opacity={0.95 - i * 0.15} />
+                    <rect x="30" y={35 + i * 38} width={90 - i * 12} height="16" rx="8" fill="#ff7a2f" opacity={0.9 - i * 0.14} />
+                    <rect x={280 + i * 8} y={35 + i * 38} width={90 - i * 8} height="16" rx="8" fill="#f5f3ee" opacity={0.95 - i * 0.15} />
                     <path
                         d={`M ${120 - i * 12} ${43 + i * 38} C 200 ${43 + i * 38}, 200 ${43 + ((i + 2) % 5) * 38}, ${280 + ((i + 2) % 5) * 8} ${43 + ((i + 2) % 5) * 38}`}
-                        stroke="#fff1e0"
+                        stroke="#f5f3ee"
                         strokeOpacity="0.35"
                         fill="none"
                     />
@@ -29,12 +29,12 @@ function FusionCover() {
 /** Cover for internal client work, which has no public screenshot: title card with its capabilities. */
 function InternalCover({ p }: { p: Project }) {
     return (
-        <div className="flex h-full w-full flex-col justify-between bg-[#1b130e] p-6 text-[#fff1e0]" aria-hidden>
+        <div className="flex h-full w-full flex-col justify-between bg-[#1c1c22] p-6 text-[#f5f3ee]" aria-hidden>
             <span className="font-mono text-xs uppercase tracking-widest text-[#d9b9a0]">Built at Mastek · internal</span>
             <span className="font-head text-4xl leading-[0.95] uppercase">{p.title}</span>
             <span className="flex flex-wrap gap-1.5">
                 {p.tech.slice(0, 3).map((t) => (
-                    <span key={t} className="rounded-full bg-[#ff5f1f] px-2.5 py-0.5 text-xs font-medium text-[#1b130e]">
+                    <span key={t} className="rounded-full bg-[#ff7a2f] px-2.5 py-0.5 text-xs font-medium text-[#1c1c22]">
                         {t}
                     </span>
                 ))}

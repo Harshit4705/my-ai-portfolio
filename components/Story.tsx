@@ -52,7 +52,7 @@ function Doodles({ i }: { i: number }) {
             viewBox={`0 0 ${w} ${h}`}
             className="absolute inset-0 h-full w-full overflow-visible"
             fill="none"
-            stroke="var(--ink)"
+            stroke="var(--doodle)"
             strokeWidth={6}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -81,7 +81,7 @@ function BigWord({ word, row }: { word: string; row: 0 | 1 }) {
                 {text.split('').map((ch, i) => (
                     <span key={i} style={cutoutStyle(i)}>
                         <motion.span
-                            className={`inline-block ${row === 1 ? 'text-transparent [-webkit-text-stroke:2px_var(--ink)]' : 'text-paper'}`}
+                            className={`inline-block ${row === 1 ? 'text-transparent [-webkit-text-stroke:2px_var(--ink)]' : 'text-[var(--big)]'}`}
                             initial={{ y: row === 0 ? '110%' : '-110%', rotate: row === 0 ? 8 : -8 }}
                             animate={{ y: '0%', rotate: 0 }}
                             exit={{ y: row === 0 ? '-110%' : '110%', rotate: row === 0 ? -8 : 8 }}

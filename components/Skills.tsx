@@ -43,7 +43,7 @@ export function SkillsTicker() {
     const all = resumeData.skills.flatMap((g) => g.items);
     const half = Math.ceil(all.length / 2);
     return (
-        <div className="-rotate-3 scale-105 bg-[#1b130e] py-5 text-[#ff5f1f] [--ink:#ff5f1f]">
+        <div className="-rotate-3 scale-105 bg-[var(--tick-bg)] py-5 text-[var(--tick-fg)] [--ink:var(--tick-fg)]">
             <VelocityRow items={all.slice(0, half)} base={-2} />
             <VelocityRow items={all.slice(half)} base={2} />
         </div>

@@ -1,6 +1,7 @@
 "use client";
 import * as THREE from 'three';
 import { useThreeCanvas } from './useThreeCanvas';
+import { cssVar } from './cssVar';
 
 /**
  * Skills as word sprites on a slowly spinning sphere. Drag to spin it;
@@ -16,12 +17,12 @@ function wordTexture(word: string, strong: boolean) {
     c.height = 104;
     g.font = font;
     if (strong) {
-        g.fillStyle = '#ff5f1f';
+        g.fillStyle = cssVar('--accent3d', '#ff5f1f');
         g.beginPath();
         g.roundRect(2, 2, w - 4, 100, 50);
         g.fill();
     }
-    g.fillStyle = strong ? '#1b130e' : '#fff1e0';
+    g.fillStyle = strong ? cssVar('--accent3d-ink', '#1b130e') : cssVar('--globe-text', '#fff1e0');
     g.textBaseline = 'middle';
     g.fillText(word, 24, 54);
     const t = new THREE.CanvasTexture(c);
@@ -62,7 +63,7 @@ export function SkillGlobe({ words, highlight, className }: { words: string[]; h
         // faint wire sphere for structure
         const wire = new THREE.LineSegments(
             new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(R * 0.82, 2)),
-            new THREE.LineBasicMaterial({ color: '#ff5f1f', transparent: true, opacity: 0.16 }),
+            new THREE.LineBasicMaterial({ color: cssVar('--accent3d', '#ff5f1f'), transparent: true, opacity: 0.16 }),
         );
         group.add(wire);
         camera.position.set(0, 0, 8.4);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { SNOISE } from './glsl';
 import { useThreeCanvas } from './useThreeCanvas';
+import { cssVar } from './cssVar';
 
 /**
  * A point cloud that morphs between shapes, one per job:
@@ -105,7 +106,7 @@ export function ParticleMorph({ progress, className }: { progress: React.Mutable
             uP: { value: 0 },
             uTime: { value: 0 },
             uPx: { value: renderer.getPixelRatio() * 2.2 },
-            uColor: { value: new THREE.Color('#ff5f1f') },
+            uColor: { value: new THREE.Color(cssVar('--accent3d', '#ff5f1f')) },
         };
         const mat = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
         const pts = new THREE.Points(geo, mat);

@@ -35,26 +35,34 @@
 }
 
 :root {
-  --fog: #ff5f1f;      /* orange ground */
-  --paper: #fff1e0;    /* sketchbook cream */
-  --ink: #1b130e;      /* warm ink */
-  --ink-soft: #44200c;
-  --line: #1b130e33;
-  --cobalt: #1b130e;   /* accent on orange = ink */
-  --heat: #fff1e0;
-  --grain-opacity: 0.09;
+  /* Notebook: graph paper, graphite ink, blue ballpoint doodles, orange highlighter */
+  --fog: #f5f3ee;      /* paper ground */
+  --paper: #ffffff;    /* chips, buttons, sticker backs */
+  --ink: #1c1c22;      /* graphite */
+  --ink-soft: #4b4b57;
+  --line: #1c1c2226;
+  --cobalt: #1c1c22;   /* accent on paper = ink */
+  --heat: #ff7a2f;     /* highlighter orange */
+  --grain-opacity: 0.04;
+  --big: #ffd3b4;      /* giant background words, like a highlighter swipe */
+  --doodle: #2648d8;   /* blue ballpoint */
+  --tick-bg: #2648d8;
+  --tick-fg: #f5f3ee;
+  --accent3d: #ff7a2f;
+  --accent3d-ink: #1c1c22;
+  --globe-text: #f5f3ee;
   color-scheme: light;
 }
 
-/* Inverted band: ink ground with cream text and orange accents */
+/* Inverted band: graphite ground with paper text and orange accents */
 .band-ink {
-  --fog: #1b130e;
-  --paper: #261b14;
-  --ink: #fff1e0;
-  --ink-soft: #d9b9a0;
-  --line: #fff1e026;
-  --cobalt: #ff5f1f;
-  --heat: #ff5f1f;
+  --fog: #1c1c22;
+  --paper: #26262e;
+  --ink: #f5f3ee;
+  --ink-soft: #b8b8c6;
+  --line: #f5f3ee26;
+  --cobalt: #ff7a2f;
+  --heat: #ff7a2f;
   background: var(--fog);
   color: var(--ink);
 }
@@ -71,6 +79,11 @@ html {
 
 body {
   background: var(--fog);
+  /* graph-paper grid */
+  background-image:
+    linear-gradient(rgba(38, 72, 216, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(38, 72, 216, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--ink);
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "kern";
